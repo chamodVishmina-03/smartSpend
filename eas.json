@@ -14,12 +14,12 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_FIREBASE_API_KEY": "REPLACE_ME",
-        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "REPLACE_ME",
-        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "REPLACE_ME",
-        "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET": "REPLACE_ME",
-        "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "REPLACE_ME",
-        "EXPO_PUBLIC_FIREBASE_APP_ID": "REPLACE_ME"
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyBhk1lDhpEN1iZIQFbXiuz6cq_v2RDHb-k",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "spendsmart-2db4c.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "spendsmart-2db4c",
+        "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET": "spendsmart-2db4c.firebasestorage.app",
+        "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "852455707124",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:852455707124:web:72008644475bf48deaa9a1"
       }
     },
     "production": {

@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "SpendSmart",
-    "slug": "io-app",
+    "slug": "spendsmart",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -22,7 +22,7 @@
         "android.permission.CAMERA",
         "android.permission.POST_NOTIFICATIONS"
       ],
-      "package": "com.shamodha.ioapp"
+      "package": "com.spendsmart.tracker"
     },
     "web": {
       "output": "single",
@@ -66,9 +66,6 @@
         "asyncRoutes": {
           "web": true
         }
-      },
-      "eas": {
-        "projectId": "d41e7211-3a84-4b91-85f9-f4960189850f"
       }
     }
   }
