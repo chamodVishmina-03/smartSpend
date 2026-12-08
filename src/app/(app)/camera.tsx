@@ -4,7 +4,7 @@ import { CameraType, CameraView, useCameraPermissions } from "expo-camera"
 import { router } from "expo-router"
 import ActionButton from "@/components/ActionButton"
 import Button from "@/components/Button"
-import { useEntries } from "@/context/EntriesContext"
+import { useTransactions } from "@/context/TransactionsContext"
 import { compressToDataUri } from "@/services/device"
 
 const CameraScreen = () => {
@@ -12,7 +12,7 @@ const CameraScreen = () => {
   const [facing, setFacing] = useState<CameraType>("back")
   const [busy, setBusy] = useState(false)
   const cameraRef = useRef<CameraView>(null)
-  const { setDraftPhoto } = useEntries()
+  const { setDraftReceipt } = useTransactions()
 
   if (!permission) return <View style={styles.container} />
 
@@ -20,7 +20,7 @@ const CameraScreen = () => {
     return (
       <View style={[styles.container, styles.center]}>
         <Text style={styles.permText}>
-          TripSnap needs camera access to capture your trip photos.
+          SpendSmart needs camera access to capture your receipts.
         </Text>
         <View style={{ gap: 12, alignSelf: "stretch" }}>
           <Button title="Grant permission" onPress={requestPermission} />
@@ -35,7 +35,7 @@ const CameraScreen = () => {
     setBusy(true)
     try {
       const photo = await cameraRef.current.takePictureAsync()
-      setDraftPhoto(await compressToDataUri(photo.uri))
+      setDraftReceipt(await compressToDataUri(photo.uri))
       router.back()
     } catch {
       setBusy(false)

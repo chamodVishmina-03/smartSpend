@@ -1,4 +1,4 @@
-import { Tabs } from "expo-router"
+import { Tabs, router } from "expo-router"
 import MaterialIcons from "@react-native-vector-icons/material-icons"
 import { colors } from "@/constants/theme"
 
@@ -14,18 +14,34 @@ const TabsLayout = () => (
     <Tabs.Screen
       name="index"
       options={{
-        title: "Journal",
+        title: "Home",
+        headerShown: false,
         tabBarIcon: ({ color, size }) => (
-          <MaterialIcons name="menu-book" color={color} size={size} />
+          <MaterialIcons name="home" color={color} size={size} />
         )
       }}
     />
     <Tabs.Screen
-      name="favorites"
+      name="add"
       options={{
-        title: "Favorites",
+        title: "Add",
         tabBarIcon: ({ color, size }) => (
-          <MaterialIcons name="favorite" color={color} size={size} />
+          <MaterialIcons name="add-circle" color={color} size={size + 6} />
+        )
+      }}
+      listeners={{
+        tabPress: (e) => {
+          e.preventDefault()
+          router.push({ pathname: "/transaction/form", params: {} })
+        }
+      }}
+    />
+    <Tabs.Screen
+      name="stats"
+      options={{
+        title: "Stats",
+        tabBarIcon: ({ color, size }) => (
+          <MaterialIcons name="bar-chart" color={color} size={size} />
         )
       }}
     />

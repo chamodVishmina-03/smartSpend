@@ -10,10 +10,9 @@ const AppLayout = () => (
     }}
   >
     <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-    <Stack.Screen name="entry/[id]" options={{ title: "Entry" }} />
     <Stack.Screen
-      name="entry/form"
-      options={{ title: "Journal entry", presentation: "modal" }}
+      name="transaction/form"
+      options={{ title: "Transaction", presentation: "modal" }}
     />
     <Stack.Screen
       name="camera"

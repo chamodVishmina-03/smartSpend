@@ -1,143 +1,205 @@
-import { useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import {
+  ActivityIndicator,
+  FlatList,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View
 } from "react-native"
 import { router } from "expo-router"
 import MaterialIcons from "@react-native-vector-icons/material-icons"
 import EmptyState from "@/components/EmptyState"
-import EntryList from "@/components/EntryList"
-import { useEntries } from "@/context/EntriesContext"
+import TransactionRow from "@/components/TransactionRow"
+import { useAuth } from "@/context/AuthContext"
+import { useTransactions } from "@/context/TransactionsContext"
 import { colors, radius } from "@/constants/theme"
-import { CATEGORIES } from "@/types/entry"
+import { formatMoney, inMonth, monthLabel, sumBy } from "@/utils/money"
 
-const JournalScreen = () => {
-  const { entries } = useEntries()
-  const [search, setSearch] = useState("")
-  const [category, setCategory] = useState<string | null>(null)
+const FILTERS = ["All", "Expense", "Income"] as const
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    return entries.filter(
-      (e) =>
-        (!category || e.category === category) &&
-        (!q ||
-          e.title.toLowerCase().includes(q) ||
-          e.placeName.toLowerCase().includes(q) ||
-          e.notes.toLowerCase().includes(q))
-    )
-  }, [entries, search, category])
+const HomeScreen = () => {
+  const { user } = useAuth()
+  const { transactions, monthlyBudget, loading, error } = useTransactions()
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All")
+
+  const { balance, monthIncome, monthExpense } = useMemo(() => {
+    const month = transactions.filter((t) => inMonth(t.date, 0))
+    return {
+      balance: sumBy(transactions, "income") - sumBy(transactions, "expense"),
+      monthIncome: sumBy(month, "income"),
+      monthExpense: sumBy(month, "expense")
+    }
+  }, [transactions])
+
+  const visible = useMemo(
+    () =>
+      filter === "All"
+        ? transactions
+        : transactions.filter((t) => t.type === filter.toLowerCase()),
+    [transactions, filter]
+  )
+
+  const openTransaction = useCallback(
+    (id: string) =>
+      router.push({ pathname: "/transaction/form", params: { id } }),
+    []
+  )
+
+  const pct = monthlyBudget > 0 ? Math.min(100, (monthExpense / monthlyBudget) * 100) : 0
+  const over = monthlyBudget > 0 && monthExpense > monthlyBudget
 
   const header = (
-    <View style={{ marginBottom: 12 }}>
-      <View style={styles.searchBox}>
-        <MaterialIcons name="search" size={22} color={colors.textMuted} />
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search title, place or notes"
-          placeholderTextColor={colors.textMuted}
-          value={search}
-          onChangeText={setSearch}
-          returnKeyType="search"
-        />
+    <View>
+      <Text style={styles.greet}>
+        Hi, {user?.displayName?.split(" ")[0] || "there"}
+      </Text>
+      <Text style={styles.month}>{monthLabel(0)}</Text>
+
+      <View style={styles.balanceCard}>
+        <Text style={styles.balanceLabel}>Total balance</Text>
+        <Text style={styles.balanceValue}>{formatMoney(balance)}</Text>
+        <View style={styles.flow}>
+          <View style={styles.flowItem}>
+            <MaterialIcons name="south-west" size={16} color="#BFF0D6" />
+            <Text style={styles.flowText}>{formatMoney(monthIncome)}</Text>
+          </View>
+          <View style={styles.flowItem}>
+            <MaterialIcons name="north-east" size={16} color="#FFC9C9" />
+            <Text style={styles.flowText}>{formatMoney(monthExpense)}</Text>
+          </View>
+        </View>
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        {[null, ...CATEGORIES].map((c) => {
-          const active = category === c
-          return (
-            <Pressable
-              key={c ?? "all"}
-              onPress={() => setCategory(c)}
-              style={[styles.chip, active && styles.chipActive]}
-            >
-              <Text style={[styles.chipText, active && { color: "#fff" }]}>
-                {c ?? "All"}
-              </Text>
-            </Pressable>
-          )
-        })}
-      </ScrollView>
+
+      {monthlyBudget > 0 ? (
+        <View style={styles.budget}>
+          <View style={styles.budgetRow}>
+            <Text style={styles.budgetTitle}>Monthly budget</Text>
+            <Text style={{ color: over ? colors.danger : colors.textMuted, fontSize: 12 }}>
+              {Math.round((monthExpense / monthlyBudget) * 100)}% of{" "}
+              {formatMoney(monthlyBudget)}
+            </Text>
+          </View>
+          <View style={styles.track}>
+            <View
+              style={[
+                styles.fill,
+                {
+                  width: `${pct}%`,
+                  backgroundColor: pct >= 80 ? colors.danger : colors.success
+                }
+              ]}
+            />
+          </View>
+        </View>
+      ) : (
+        <Pressable
+          style={styles.budgetHint}
+          onPress={() => router.push("/profile")}
+        >
+          <MaterialIcons name="savings" size={18} color={colors.primary} />
+          <Text style={{ color: colors.primaryDark, flex: 1 }}>
+            Set a monthly budget in Profile to get spending alerts.
+          </Text>
+        </Pressable>
+      )}
+
+      <View style={styles.filters}>
+        {FILTERS.map((f) => (
+          <Pressable
+            key={f}
+            onPress={() => setFilter(f)}
+            style={[styles.chip, filter === f && styles.chipActive]}
+          >
+            <Text style={[styles.chipText, filter === f && { color: "#fff" }]}>{f}</Text>
+          </Pressable>
+        ))}
+      </View>
+      {!!error && <Text style={styles.error}>{error}</Text>}
     </View>
   )
 
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    )
+  }
+
   return (
     <View style={{ flex: 1 }}>
-      <EntryList
-        data={filtered}
-        header={header}
-        empty={
-          entries.length === 0 ? (
-            <EmptyState
-              icon="photo-camera"
-              title="No memories yet"
-              message="Tap the + button to add your first trip entry."
-            />
-          ) : (
-            <EmptyState
-              icon="search-off"
-              title="No matches"
-              message="Try a different search or category."
-            />
-          )
+      <FlatList
+        data={visible}
+        keyExtractor={(t) => t.id}
+        renderItem={({ item }) => (
+          <TransactionRow item={item} onPress={openTransaction} />
+        )}
+        ListHeaderComponent={header}
+        ListEmptyComponent={
+          <EmptyState
+            icon="receipt-long"
+            title="No transactions yet"
+            message="Tap the + tab to add your first expense or income."
+          />
         }
+        contentContainerStyle={styles.list}
+        initialNumToRender={10}
+        windowSize={7}
+        removeClippedSubviews
       />
-      <Pressable
-        style={styles.fab}
-        onPress={() =>
-          router.push({ pathname: "/entry/form", params: {} })
-        }
-        accessibilityLabel="Add entry"
-      >
-        <MaterialIcons name="add" size={32} color="#fff" />
-      </Pressable>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  searchBox: {
+  center: { flex: 1, alignItems: "center", justifyContent: "center" },
+  list: { padding: 16, paddingBottom: 40 },
+  greet: { fontSize: 13, color: colors.textMuted },
+  month: { fontSize: 20, fontWeight: "800", color: colors.text, marginBottom: 12 },
+  balanceCard: {
+    backgroundColor: colors.primary,
+    borderRadius: radius.lg,
+    padding: 18,
+    marginBottom: 14
+  },
+  balanceLabel: { color: "#CDEBED", fontSize: 13 },
+  balanceValue: { color: "#fff", fontSize: 30, fontWeight: "800", marginVertical: 4 },
+  flow: { flexDirection: "row", justifyContent: "space-between", marginTop: 8 },
+  flowItem: { flexDirection: "row", alignItems: "center", gap: 4 },
+  flowText: { color: "#fff", fontWeight: "600", fontSize: 13 },
+  budget: { marginBottom: 14 },
+  budgetRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 6 },
+  budgetTitle: { fontWeight: "600", color: colors.text, fontSize: 13 },
+  track: { height: 8, borderRadius: 4, backgroundColor: colors.border },
+  fill: { height: 8, borderRadius: 4 },
+  budgetHint: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.surface,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: 14,
-    height: 46,
-    marginBottom: 12
+    gap: 8,
+    backgroundColor: colors.primarySoft,
+    padding: 12,
+    borderRadius: radius.md,
+    marginBottom: 14
   },
-  searchInput: { flex: 1, marginLeft: 8, fontSize: 15, color: colors.text },
+  filters: { flexDirection: "row", gap: 8, marginBottom: 4 },
   chip: {
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingVertical: 7,
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
-    marginRight: 8
+    borderColor: colors.border
   },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipText: { color: colors.text, fontWeight: "600", fontSize: 13 },
-  fab: {
-    position: "absolute",
-    right: 20,
-    bottom: 24,
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-    elevation: 6,
-    shadowColor: "#000",
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 }
+  error: {
+    backgroundColor: "#FDECEC",
+    color: colors.danger,
+    padding: 12,
+    borderRadius: 10,
+    marginTop: 8
   }
 })
 
-export default JournalScreen
+export default HomeScreen
