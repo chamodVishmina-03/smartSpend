@@ -1,8 +1,4 @@
-import { ComponentProps } from "react"
-import MaterialIcons from "@react-native-vector-icons/material-icons"
-
 export type TransactionType = "expense" | "income"
-type IconName = ComponentProps<typeof MaterialIcons>["name"]
 
 export const EXPENSE_CATEGORIES = [
   "Food",
@@ -16,20 +12,6 @@ export const EXPENSE_CATEGORIES = [
 ] as const
 
 export const INCOME_CATEGORIES = ["Salary", "Business", "Gift", "Other"] as const
-
-export const CATEGORY_ICONS: Record<string, IconName> = {
-  Food: "restaurant",
-  Transport: "directions-bus",
-  Bills: "bolt",
-  Shopping: "shopping-bag",
-  Fun: "sports-esports",
-  Health: "local-hospital",
-  Education: "school",
-  Other: "more-horiz",
-  Salary: "payments",
-  Business: "store",
-  Gift: "card-giftcard"
-}
 
 export interface Transaction {
   id: string
