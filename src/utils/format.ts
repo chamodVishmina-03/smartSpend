@@ -21,8 +21,14 @@ export const friendlyAuthError = (code?: string): string => {
       return "Network error. Check your connection and try again."
     case "auth/too-many-requests":
       return "Too many attempts. Please wait a moment and try again."
+    case "auth/operation-not-allowed":
+    case "auth/configuration-not-found":
+      return "Email/Password sign-in is not enabled. In Firebase Console go to Authentication > Sign-in method and enable it."
+    case "auth/invalid-api-key":
+    case "auth/api-key-not-valid.-please-pass-a-valid-api-key.":
+      return "Invalid Firebase API key. Check your .env values."
     default:
-      return "Something went wrong. Please try again."
+      return `Something went wrong${code ? ` (${code})` : ""}. Please try again.`
   }
 }
 
