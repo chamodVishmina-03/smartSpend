@@ -47,10 +47,10 @@ const LoginScreen = () => {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.logo}>
-          <MaterialIcons name="travel-explore" size={56} color="#fff" />
+          <MaterialIcons name="account-balance-wallet" size={56} color="#fff" />
         </View>
-        <Text style={styles.title}>TripSnap</Text>
-        <Text style={styles.subtitle}>Capture every trip, one snap at a time.</Text>
+        <Text style={styles.title}>SpendSmart</Text>
+        <Text style={styles.subtitle}>Track every rupee, stay on budget.</Text>
 
         {!isFirebaseConfigured && (
           <Text style={styles.warning}>

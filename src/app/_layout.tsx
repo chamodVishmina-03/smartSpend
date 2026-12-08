@@ -2,7 +2,7 @@ import { ActivityIndicator, View } from "react-native"
 import { Stack } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import { AuthProvider, useAuth } from "@/context/AuthContext"
-import { EntriesProvider } from "@/context/EntriesContext"
+import { TransactionsProvider } from "@/context/TransactionsContext"
 import { colors } from "@/constants/theme"
 
 const RootNavigator = () => {
@@ -32,10 +32,10 @@ const RootNavigator = () => {
 
 const RootLayout = () => (
   <AuthProvider>
-    <EntriesProvider>
+    <TransactionsProvider>
       <StatusBar style="auto" />
       <RootNavigator />
-    </EntriesProvider>
+    </TransactionsProvider>
   </AuthProvider>
 )
 

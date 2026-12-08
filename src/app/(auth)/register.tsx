@@ -49,7 +49,7 @@ const RegisterScreen = () => {
         keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.title}>Create account</Text>
-        <Text style={styles.subtitle}>Start your travel journal today.</Text>
+        <Text style={styles.subtitle}>Take control of your money.</Text>
 
         <Input label="Name" value={name} onChangeText={setName} placeholder="Your name" />
         <Input
