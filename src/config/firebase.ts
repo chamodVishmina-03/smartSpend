@@ -1,6 +1,6 @@
 import { getApp, getApps, initializeApp } from "firebase/app"
 import { getReactNativePersistence, initializeAuth, getAuth } from "firebase/auth"
-import { getFirestore } from "firebase/firestore"
+import { getFirestore, initializeFirestore } from "firebase/firestore"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { Platform } from "react-native"
 
@@ -29,4 +29,8 @@ export const auth = alreadyInitialised
         persistence: getReactNativePersistence(AsyncStorage)
       })
 
-export const db = getFirestore(app)
+// Long polling is far more reliable than the default streaming connection on
+// React Native (avoids long "loading" delays and writes that hang).
+export const db = alreadyInitialised
+  ? getFirestore(app)
+  : initializeFirestore(app, { experimentalForceLongPolling: true })
