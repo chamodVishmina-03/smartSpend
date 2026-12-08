@@ -6,17 +6,14 @@ import {
   onSnapshot,
   orderBy,
   query,
-  setDoc,
   updateDoc,
   Unsubscribe
 } from "firebase/firestore"
-import { db } from "@/config/firebase"
-import { Transaction, TransactionInput } from "@/types/transaction"
+import { db } from "@/infrastructure/firebase"
+import { Transaction, TransactionInput } from "@/domain/models/transaction"
 
-// users/{uid}/transactions/{id}      -> one document per transaction
-// users/{uid}/settings/main          -> { monthlyBudget }
+// users/{uid}/transactions/{id}  -> one document per transaction
 const txRef = (uid: string) => collection(db, "users", uid, "transactions")
-const settingsRef = (uid: string) => doc(db, "users", uid, "settings", "main")
 
 /** READ – live list of transactions, newest first */
 export const subscribeToTransactions = (
@@ -54,19 +51,4 @@ export const updateTransaction = async (
 /** DELETE */
 export const deleteTransaction = async (uid: string, id: string) => {
   await deleteDoc(doc(db, "users", uid, "transactions", id))
-}
-
-/** Monthly budget (stored per user) */
-export const subscribeToBudget = (
-  uid: string,
-  onData: (budget: number) => void
-): Unsubscribe =>
-  onSnapshot(
-    settingsRef(uid),
-    (snap) => onData(snap.exists() ? Number(snap.data().monthlyBudget) || 0 : 0),
-    () => onData(0)
-  )
-
-export const saveBudget = async (uid: string, monthlyBudget: number) => {
-  await setDoc(settingsRef(uid), { monthlyBudget }, { merge: true })
 }
