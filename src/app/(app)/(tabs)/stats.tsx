@@ -4,25 +4,22 @@ import MaterialIcons from "@react-native-vector-icons/material-icons"
 import EmptyState from "@/components/EmptyState"
 import { useTransactions } from "@/context/TransactionsContext"
 import { colors, radius } from "@/constants/theme"
-import { CATEGORY_ICONS } from "@/types/transaction"
-import { formatMoney, inMonth, monthLabel, sumBy } from "@/utils/money"
+import { CATEGORY_ICONS } from "@/constants/categoryIcons"
+import { categoryBreakdown, monthTotals } from "@/domain/rules/summary"
+import { formatMoney, monthLabel } from "@/utils/format"
 
 const StatsScreen = () => {
   const { transactions } = useTransactions()
   const [offset, setOffset] = useState(0) // 0 = this month, -1 = last month ...
 
-  const { income, expense, byCategory } = useMemo(() => {
-    const month = transactions.filter((t) => inMonth(t.date, offset))
-    const totals: Record<string, number> = {}
-    month.forEach((t) => {
-      if (t.type === "expense") totals[t.category] = (totals[t.category] ?? 0) + t.amount
-    })
-    return {
-      income: sumBy(month, "income"),
-      expense: sumBy(month, "expense"),
-      byCategory: Object.entries(totals).sort((a, b) => b[1] - a[1])
-    }
-  }, [transactions, offset])
+  const { income, expense } = useMemo(
+    () => monthTotals(transactions, offset),
+    [transactions, offset]
+  )
+  const byCategory = useMemo(
+    () => categoryBreakdown(transactions, offset),
+    [transactions, offset]
+  )
 
   return (
     <ScrollView contentContainerStyle={styles.container}>

@@ -2,8 +2,9 @@ import { memo } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import MaterialIcons from "@react-native-vector-icons/material-icons"
 import { colors } from "@/constants/theme"
-import { CATEGORY_ICONS, Transaction } from "@/types/transaction"
-import { formatMoney, formatShortDate } from "@/utils/money"
+import { CATEGORY_ICONS } from "@/constants/categoryIcons"
+import { Transaction } from "@/domain/models/transaction"
+import { formatMoney, formatShortDate } from "@/utils/format"
 
 interface Props {
   item: Transaction

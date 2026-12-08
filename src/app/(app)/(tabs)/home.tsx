@@ -15,32 +15,37 @@ import TransactionRow from "@/components/TransactionRow"
 import { useAuth } from "@/context/AuthContext"
 import { useTransactions } from "@/context/TransactionsContext"
 import { colors, radius } from "@/constants/theme"
-import { formatMoney, inMonth, monthLabel, sumBy } from "@/utils/money"
+import {
+  budgetUsagePercent,
+  calculateBalance,
+  filterByType,
+  monthTotals,
+  TransactionFilter
+} from "@/domain/rules/summary"
+import { formatMoney, monthLabel } from "@/utils/format"
 
-const FILTERS = ["All", "Expense", "Income"] as const
+const FILTERS: { label: string; value: TransactionFilter }[] = [
+  { label: "All", value: "all" },
+  { label: "Expense", value: "expense" },
+  { label: "Income", value: "income" }
+]
 
 const HomeScreen = () => {
   const { user } = useAuth()
   const insets = useSafeAreaInsets()
   const { transactions, monthlyBudget, loading, error } = useTransactions()
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All")
+  const [filter, setFilter] = useState<TransactionFilter>("all")
 
-  const { monthIncome, monthExpense } = useMemo(() => {
-    const month = transactions.filter((t) => inMonth(t.date, 0))
-    return {
-      monthIncome: sumBy(month, "income"),
-      monthExpense: sumBy(month, "expense")
-    }
-  }, [transactions])
-
-  // Money left this month: budget (+ any income added) minus what was spent
-  const balance = monthlyBudget + monthIncome - monthExpense
+  // Business rules live in src/domain – the screen only displays the results
+  const { income: monthIncome, expense: monthExpense } = useMemo(
+    () => monthTotals(transactions, 0),
+    [transactions]
+  )
+  const balance = calculateBalance(monthlyBudget, monthIncome, monthExpense)
+  const usage = budgetUsagePercent(monthExpense, monthlyBudget)
 
   const visible = useMemo(
-    () =>
-      filter === "All"
-        ? transactions
-        : transactions.filter((t) => t.type === filter.toLowerCase()),
+    () => filterByType(transactions, filter),
     [transactions, filter]
   )
 
@@ -50,8 +55,8 @@ const HomeScreen = () => {
     []
   )
 
-  const pct = monthlyBudget > 0 ? Math.min(100, (monthExpense / monthlyBudget) * 100) : 0
-  const over = monthlyBudget > 0 && monthExpense > monthlyBudget
+  const pct = Math.min(100, usage)
+  const over = usage > 100
 
   const header = (
     <View>
@@ -80,7 +85,7 @@ const HomeScreen = () => {
           <View style={styles.budgetRow}>
             <Text style={styles.budgetTitle}>Monthly budget</Text>
             <Text style={{ color: over ? colors.danger : colors.textMuted, fontSize: 12 }}>
-              {Math.round((monthExpense / monthlyBudget) * 100)}% of{" "}
+              {Math.round(usage)}% of{" "}
               {formatMoney(monthlyBudget)}
             </Text>
           </View>
@@ -111,11 +116,13 @@ const HomeScreen = () => {
       <View style={styles.filters}>
         {FILTERS.map((f) => (
           <Pressable
-            key={f}
-            onPress={() => setFilter(f)}
-            style={[styles.chip, filter === f && styles.chipActive]}
+            key={f.value}
+            onPress={() => setFilter(f.value)}
+            style={[styles.chip, filter === f.value && styles.chipActive]}
           >
-            <Text style={[styles.chipText, filter === f && { color: "#fff" }]}>{f}</Text>
+            <Text style={[styles.chipText, filter === f.value && { color: "#fff" }]}>
+              {f.label}
+            </Text>
           </Pressable>
         ))}
       </View>

@@ -16,15 +16,16 @@ import MaterialIcons from "@react-native-vector-icons/material-icons"
 import Button from "@/components/Button"
 import Input from "@/components/Input"
 import { useTransactions } from "@/context/TransactionsContext"
-import { pickReceiptFromLibrary } from "@/services/device"
 import { colors, radius } from "@/constants/theme"
+import { CATEGORY_ICONS } from "@/constants/categoryIcons"
 import {
-  CATEGORY_ICONS,
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
   TransactionType
-} from "@/types/transaction"
-import { daysAgo, formatShortDate } from "@/utils/money"
+} from "@/domain/models/transaction"
+import { daysAgo } from "@/domain/rules/dates"
+import { parseAmount } from "@/domain/rules/validation"
+import { formatShortDate } from "@/utils/format"
 
 /** One screen for CREATE (no id) and UPDATE / DELETE (?id=...) */
 const TransactionFormScreen = () => {
@@ -35,7 +36,8 @@ const TransactionFormScreen = () => {
     editTransaction,
     removeTransaction,
     draftReceipt,
-    setDraftReceipt
+    setDraftReceipt,
+    pickReceiptFromGallery
   } = useTransactions()
   const existing = id ? transactions.find((t) => t.id === id) : undefined
   const insets = useSafeAreaInsets()
@@ -63,7 +65,7 @@ const TransactionFormScreen = () => {
 
   const chooseReceipt = async () => {
     try {
-      const uri = await pickReceiptFromLibrary()
+      const uri = await pickReceiptFromGallery()
       if (uri) {
         setDraftReceipt(null)
         setReceipt(uri)
@@ -74,8 +76,8 @@ const TransactionFormScreen = () => {
   }
 
   const handleSave = () => {
-    const value = parseFloat(amount)
-    if (!value || value <= 0) return setError("Enter an amount greater than 0.")
+    const value = parseAmount(amount)
+    if (value === null) return setError("Enter an amount greater than 0.")
     setError(null)
     const data = {
       type,

@@ -12,7 +12,7 @@ import Button from "@/components/Button"
 import Input from "@/components/Input"
 import { useAuth } from "@/context/AuthContext"
 import { colors } from "@/constants/theme"
-import { isValidEmail } from "@/utils/format"
+import { isValidEmail, MIN_PASSWORD_LENGTH } from "@/domain/rules/validation"
 
 const RegisterScreen = () => {
   const { register } = useAuth()
@@ -26,7 +26,9 @@ const RegisterScreen = () => {
   const handleRegister = async () => {
     if (!name.trim()) return setError("Please enter your name.")
     if (!isValidEmail(email)) return setError("Enter a valid email address.")
-    if (password.length < 6) return setError("Password must be at least 6 characters.")
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      return setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`)
+    }
     if (password !== confirm) return setError("Passwords do not match.")
     setError(null)
     setLoading(true)

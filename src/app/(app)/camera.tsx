@@ -5,14 +5,13 @@ import { router } from "expo-router"
 import ActionButton from "@/components/ActionButton"
 import Button from "@/components/Button"
 import { useTransactions } from "@/context/TransactionsContext"
-import { compressToDataUri } from "@/services/device"
 
 const CameraScreen = () => {
   const [permission, requestPermission] = useCameraPermissions()
   const [facing, setFacing] = useState<CameraType>("back")
   const [busy, setBusy] = useState(false)
   const cameraRef = useRef<CameraView>(null)
-  const { setDraftReceipt } = useTransactions()
+  const { setDraftReceipt, prepareReceipt } = useTransactions()
 
   if (!permission) return <View style={styles.container} />
 
@@ -35,7 +34,7 @@ const CameraScreen = () => {
     setBusy(true)
     try {
       const photo = await cameraRef.current.takePictureAsync()
-      setDraftReceipt(await compressToDataUri(photo.uri))
+      setDraftReceipt(await prepareReceipt(photo.uri))
       router.back()
     } catch {
       setBusy(false)

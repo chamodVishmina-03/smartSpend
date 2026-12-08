@@ -6,7 +6,8 @@ import Input from "@/components/Input"
 import { useAuth } from "@/context/AuthContext"
 import { useTransactions } from "@/context/TransactionsContext"
 import { colors, radius } from "@/constants/theme"
-import { formatMoney } from "@/utils/money"
+import { parseBudget } from "@/domain/rules/validation"
+import { formatMoney } from "@/utils/format"
 
 const ProfileScreen = () => {
   const { user, logout } = useAuth()
@@ -14,8 +15,8 @@ const ProfileScreen = () => {
   const [budget, setBudget] = useState(monthlyBudget ? String(monthlyBudget) : "")
 
   const saveBudget = () => {
-    const value = parseFloat(budget)
-    if (isNaN(value) || value < 0) return Alert.alert("Budget", "Enter a valid amount.")
+    const value = parseBudget(budget)
+    if (value === null) return Alert.alert("Budget", "Enter a valid amount.")
     // Optimistic: the app updates instantly, Firestore syncs in the background
     setMonthlyBudget(value).catch(() =>
       Alert.alert("Sync failed", "Could not save the budget to the server.")

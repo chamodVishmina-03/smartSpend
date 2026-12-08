@@ -12,12 +12,11 @@ import MaterialIcons from "@react-native-vector-icons/material-icons"
 import Button from "@/components/Button"
 import Input from "@/components/Input"
 import { useAuth } from "@/context/AuthContext"
-import { isFirebaseConfigured } from "@/config/firebase"
 import { colors } from "@/constants/theme"
-import { isValidEmail } from "@/utils/format"
+import { isValidEmail, MIN_PASSWORD_LENGTH } from "@/domain/rules/validation"
 
 const LoginScreen = () => {
-  const { login } = useAuth()
+  const { login, isConfigured } = useAuth()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(false)
@@ -25,7 +24,9 @@ const LoginScreen = () => {
 
   const handleLogin = async () => {
     if (!isValidEmail(email)) return setError("Enter a valid email address.")
-    if (password.length < 6) return setError("Password must be at least 6 characters.")
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      return setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`)
+    }
     setError(null)
     setLoading(true)
     try {
@@ -52,7 +53,7 @@ const LoginScreen = () => {
         <Text style={styles.title}>SpendSmart</Text>
         <Text style={styles.subtitle}>Track every rupee, stay on budget.</Text>
 
-        {!isFirebaseConfigured && (
+        {!isConfigured && (
           <Text style={styles.warning}>
             Firebase is not configured. Add your keys to a .env file (see README).
           </Text>
