@@ -44,7 +44,6 @@ const TransactionFormScreen = () => {
   const [note, setNote] = useState(existing?.note ?? "")
   const [date, setDate] = useState(existing?.date ?? daysAgo(0))
   const [receipt, setReceipt] = useState<string | null>(existing?.receipt ?? null)
-  const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   // A receipt captured on the camera screen takes priority over the saved one
@@ -72,11 +71,10 @@ const TransactionFormScreen = () => {
     }
   }
 
-  const handleSave = async () => {
+  const handleSave = () => {
     const value = parseFloat(amount)
     if (!value || value <= 0) return setError("Enter an amount greater than 0.")
     setError(null)
-    setSaving(true)
     const data = {
       type,
       amount: value,
@@ -85,14 +83,15 @@ const TransactionFormScreen = () => {
       date,
       receipt: currentReceipt
     }
-    try {
-      if (existing) await editTransaction(existing.id, data)
-      else await addTransaction(data)
-      router.back()
-    } catch {
-      setError("Could not save. Check your connection and try again.")
-      setSaving(false)
-    }
+    // Optimistic save: Firestore updates the local list instantly and syncs in the
+    // background, so we don't make the user wait for the server round-trip.
+    const request = existing
+      ? editTransaction(existing.id, data)
+      : addTransaction(data)
+    request.catch(() =>
+      Alert.alert("Sync failed", "Could not save the transaction to the server.")
+    )
+    router.back()
   }
 
   const handleDelete = () =>
@@ -101,14 +100,12 @@ const TransactionFormScreen = () => {
       {
         text: "Delete",
         style: "destructive",
-        onPress: async () => {
+        onPress: () => {
           if (!existing) return
-          try {
-            await removeTransaction(existing.id)
-            router.back()
-          } catch {
-            Alert.alert("Error", "Could not delete the transaction.")
-          }
+          removeTransaction(existing.id).catch(() =>
+            Alert.alert("Sync failed", "Could not delete the transaction.")
+          )
+          router.back()
         }
       }
     ])
@@ -233,7 +230,6 @@ const TransactionFormScreen = () => {
           <Button
             title={existing ? "Save changes" : "Save transaction"}
             onPress={handleSave}
-            loading={saving}
           />
           {existing && <Button title="Delete transaction" variant="danger" onPress={handleDelete} />}
         </View>
