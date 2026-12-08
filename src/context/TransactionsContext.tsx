@@ -12,14 +12,17 @@ import { useAuth } from "@/context/AuthContext"
 import {
   createTransaction,
   deleteTransaction,
-  saveBudget,
-  subscribeToBudget,
   subscribeToTransactions,
   updateTransaction
-} from "@/services/transactions"
-import { sendBudgetAlert } from "@/services/notifications"
-import { Transaction, TransactionInput } from "@/types/transaction"
-import { formatMoney, inMonth, sumBy } from "@/utils/money"
+} from "@/data/transactionRepository"
+import { saveBudget, subscribeToBudget } from "@/data/settingsRepository"
+import { Transaction, TransactionInput } from "@/domain/models/transaction"
+import { inMonth } from "@/domain/rules/dates"
+import { getBudgetAlert } from "@/domain/rules/budget"
+import { monthTotals } from "@/domain/rules/summary"
+import { compressToDataUri, pickReceiptFromLibrary } from "@/infrastructure/device"
+import { sendBudgetAlert } from "@/infrastructure/notifications"
+import { formatMoney } from "@/utils/format"
 
 interface State {
   transactions: Transaction[]
@@ -69,6 +72,10 @@ interface ContextValue extends State {
   removeTransaction: (id: string) => Promise<void>
   setMonthlyBudget: (amount: number) => Promise<void>
   setDraftReceipt: (receipt: string | null) => void
+  /** Opens the photo library and returns a compressed receipt (or null) */
+  pickReceiptFromGallery: () => Promise<string | null>
+  /** Compresses a freshly captured camera photo */
+  prepareReceipt: (uri: string) => Promise<string>
 }
 
 const TransactionsContext = createContext<ContextValue | null>(null)
@@ -105,30 +112,25 @@ export const TransactionsProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [uid])
 
-  /** Fires a notification when this month's spending crosses 80% / 100% */
+  /** Uses the domain rule to decide if a notification must be sent */
   const checkBudget = useCallback((before: number, after: number) => {
     const budget = stateRef.current.monthlyBudget
-    if (budget <= 0) return
-    const was = before / budget
-    const now = after / budget
-    if (was < 1 && now >= 1) {
+    const alert = getBudgetAlert(before, after, budget)
+    if (!alert) return
+    if (alert.level === "exceeded") {
       sendBudgetAlert(
         "Budget exceeded",
         `You've spent ${formatMoney(after)} of your ${formatMoney(budget)} budget.`
       )
-    } else if (was < 0.8 && now >= 0.8) {
+    } else {
       sendBudgetAlert(
         "Budget warning",
-        `You've used ${Math.round(now * 100)}% of your monthly budget.`
+        `You've used ${alert.percent}% of your monthly budget.`
       )
     }
   }, [])
 
-  const monthSpent = () =>
-    sumBy(
-      stateRef.current.transactions.filter((t) => inMonth(t.date, 0)),
-      "expense"
-    )
+  const monthSpent = () => monthTotals(stateRef.current.transactions, 0).expense
 
   const addTransaction = useCallback(
     async (input: TransactionInput) => {
@@ -178,7 +180,9 @@ export const TransactionsProvider = ({ children }: { children: ReactNode }) => {
       editTransaction,
       removeTransaction,
       setMonthlyBudget,
-      setDraftReceipt
+      setDraftReceipt,
+      pickReceiptFromGallery: pickReceiptFromLibrary,
+      prepareReceipt: compressToDataUri
     }),
     [
       state,

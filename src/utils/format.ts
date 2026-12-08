@@ -1,35 +1,21 @@
-export const formatDate = (timestamp: number) =>
-  new Date(timestamp).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric"
-  })
+/** Display formatting only – no business rules here (see src/domain) */
 
-export const friendlyAuthError = (code?: string): string => {
-  switch (code) {
-    case "auth/invalid-email":
-      return "That email address doesn't look right."
-    case "auth/user-not-found":
-    case "auth/wrong-password":
-    case "auth/invalid-credential":
-      return "Incorrect email or password."
-    case "auth/email-already-in-use":
-      return "An account with this email already exists."
-    case "auth/weak-password":
-      return "Password must be at least 6 characters."
-    case "auth/network-request-failed":
-      return "Network error. Check your connection and try again."
-    case "auth/too-many-requests":
-      return "Too many attempts. Please wait a moment and try again."
-    case "auth/operation-not-allowed":
-    case "auth/configuration-not-found":
-      return "Email/Password sign-in is not enabled. In Firebase Console go to Authentication > Sign-in method and enable it."
-    case "auth/invalid-api-key":
-    case "auth/api-key-not-valid.-please-pass-a-valid-api-key.":
-      return "Invalid Firebase API key. Check your .env values."
-    default:
-      return `Something went wrong${code ? ` (${code})` : ""}. Please try again.`
-  }
+export const formatMoney = (n: number) =>
+  "Rs. " + Math.round(n).toLocaleString("en-US")
+
+export const formatShortDate = (ts: number) => {
+  const d = new Date(ts)
+  const today = new Date()
+  const yesterday = new Date()
+  yesterday.setDate(today.getDate() - 1)
+  if (d.toDateString() === today.toDateString()) return "Today"
+  if (d.toDateString() === yesterday.toDateString()) return "Yesterday"
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" })
 }
 
-export const isValidEmail = (email: string) => /^\S+@\S+\.\S+$/.test(email)
+export const monthLabel = (offset: number) => {
+  const d = new Date()
+  d.setDate(1)
+  d.setMonth(d.getMonth() + offset)
+  return d.toLocaleDateString("en-US", { month: "long", year: "numeric" })
+}
