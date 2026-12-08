@@ -25,14 +25,16 @@ const HomeScreen = () => {
   const { transactions, monthlyBudget, loading, error } = useTransactions()
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All")
 
-  const { balance, monthIncome, monthExpense } = useMemo(() => {
+  const { monthIncome, monthExpense } = useMemo(() => {
     const month = transactions.filter((t) => inMonth(t.date, 0))
     return {
-      balance: sumBy(transactions, "income") - sumBy(transactions, "expense"),
       monthIncome: sumBy(month, "income"),
       monthExpense: sumBy(month, "expense")
     }
   }, [transactions])
+
+  // Money left this month: budget (+ any income added) minus what was spent
+  const balance = monthlyBudget + monthIncome - monthExpense
 
   const visible = useMemo(
     () =>
