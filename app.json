@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "TripSnap",
+    "name": "SpendSmart",
     "slug": "io-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -20,8 +20,7 @@
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.CAMERA",
-        "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION"
+        "android.permission.POST_NOTIFICATIONS"
       ],
       "package": "com.shamodha.ioapp"
     },
@@ -33,19 +32,19 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow $(PRODUCT_NAME) to use the camera to capture your trip photos."
-        }
-      ],
-      [
-        "expo-location",
-        {
-          "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to tag your journal entries with your current location."
+          "cameraPermission": "Allow $(PRODUCT_NAME) to use the camera to capture receipts."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow $(PRODUCT_NAME) to choose photos from your library."
+          "photosPermission": "Allow $(PRODUCT_NAME) to choose receipt photos from your library."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0E7C86"
         }
       ],
       "expo-router",
