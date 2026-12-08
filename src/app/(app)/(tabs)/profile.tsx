@@ -12,20 +12,15 @@ const ProfileScreen = () => {
   const { user, logout } = useAuth()
   const { transactions, monthlyBudget, setMonthlyBudget } = useTransactions()
   const [budget, setBudget] = useState(monthlyBudget ? String(monthlyBudget) : "")
-  const [saving, setSaving] = useState(false)
 
-  const saveBudget = async () => {
+  const saveBudget = () => {
     const value = parseFloat(budget)
     if (isNaN(value) || value < 0) return Alert.alert("Budget", "Enter a valid amount.")
-    setSaving(true)
-    try {
-      await setMonthlyBudget(value)
-      Alert.alert("Saved", value > 0 ? `Budget set to ${formatMoney(value)}.` : "Budget removed.")
-    } catch {
-      Alert.alert("Error", "Could not save the budget.")
-    } finally {
-      setSaving(false)
-    }
+    // Optimistic: the app updates instantly, Firestore syncs in the background
+    setMonthlyBudget(value).catch(() =>
+      Alert.alert("Sync failed", "Could not save the budget to the server.")
+    )
+    Alert.alert("Saved", value > 0 ? `Budget set to ${formatMoney(value)}.` : "Budget removed.")
   }
 
   const confirmLogout = () =>
@@ -55,7 +50,7 @@ const ProfileScreen = () => {
           keyboardType="decimal-pad"
           placeholder="30000"
         />
-        <Button title="Save budget" onPress={saveBudget} loading={saving} />
+        <Button title="Save budget" onPress={saveBudget} />
       </View>
 
       <View style={{ alignSelf: "stretch", marginTop: 24 }}>
