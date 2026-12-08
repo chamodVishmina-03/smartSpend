@@ -14,7 +14,6 @@ import Button from "@/components/Button"
 import Input from "@/components/Input"
 import { useAuth } from "@/context/AuthContext"
 import { colors, radius } from "@/constants/theme"
-import { isValidEmail } from "@/domain/rules/validation"
 
 const ForgotPasswordScreen = () => {
   const { resetPassword } = useAuth()
@@ -24,7 +23,6 @@ const ForgotPasswordScreen = () => {
   const [error, setError] = useState<string | null>(null)
 
   const handleSend = async () => {
-    if (!isValidEmail(email)) return setError("Enter a valid email address.")
     setError(null)
     setLoading(true)
     try {

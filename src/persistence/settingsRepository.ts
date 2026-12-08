@@ -1,5 +1,5 @@
 import { doc, onSnapshot, setDoc, Unsubscribe } from "firebase/firestore"
-import { db } from "@/infrastructure/firebase"
+import { db } from "@/database/firebase"
 
 // users/{uid}/settings/main -> { monthlyBudget }
 const settingsRef = (uid: string) => doc(db, "users", uid, "settings", "main")

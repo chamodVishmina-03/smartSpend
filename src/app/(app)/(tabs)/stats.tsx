@@ -9,7 +9,7 @@ import {
   categoryColor,
   categoryTint
 } from "@/constants/categoryIcons"
-import { categoryBreakdown, monthTotals } from "@/domain/rules/summary"
+import { categoryBreakdown, monthTotals } from "@/business/rules/summary"
 import { formatMoney, monthLabel } from "@/utils/format"
 
 const StatsScreen = () => {

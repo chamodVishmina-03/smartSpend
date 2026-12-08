@@ -9,8 +9,8 @@ import {
   updateDoc,
   Unsubscribe
 } from "firebase/firestore"
-import { db } from "@/infrastructure/firebase"
-import { Transaction, TransactionInput } from "@/domain/models/transaction"
+import { db } from "@/database/firebase"
+import { Transaction, TransactionInput } from "@/models/transaction"
 
 // users/{uid}/transactions/{id}  -> one document per transaction
 const txRef = (uid: string) => collection(db, "users", uid, "transactions")

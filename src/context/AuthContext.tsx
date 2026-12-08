@@ -7,15 +7,8 @@ import {
   useMemo,
   useState
 } from "react"
-import {
-  isBackendConfigured,
-  observeAuth,
-  sendPasswordReset,
-  signIn,
-  signOutUser,
-  signUp
-} from "@/data/authRepository"
-import { AppUser } from "@/domain/models/user"
+import * as authService from "@/business/services/authService"
+import { AppUser } from "@/models/user"
 
 interface AuthContextValue {
   user: AppUser | null
@@ -24,7 +17,12 @@ interface AuthContextValue {
   /** false when the Firebase keys are missing from .env */
   isConfigured: boolean
   login: (email: string, password: string) => Promise<void>
-  register: (name: string, email: string, password: string) => Promise<void>
+  register: (
+    name: string,
+    email: string,
+    password: string,
+    confirm: string
+  ) => Promise<void>
   logout: () => Promise<void>
   resetPassword: (email: string) => Promise<void>
 }
@@ -37,32 +35,38 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(
     () =>
-      observeAuth((appUser) => {
+      authService.observeAuthState((appUser) => {
         setUser(appUser)
         setInitializing(false)
       }),
     []
   )
 
-  const login = useCallback((email: string, password: string) => signIn(email, password), [])
+  const login = useCallback(
+    (email: string, password: string) => authService.login(email, password),
+    []
+  )
 
   const register = useCallback(
-    async (name: string, email: string, password: string) => {
-      // signUp returns the user with the display name already saved
-      setUser(await signUp(name, email, password))
+    async (name: string, email: string, password: string, confirm: string) => {
+      // the service returns the user with the display name already saved
+      setUser(await authService.register(name, email, password, confirm))
     },
     []
   )
 
-  const logout = useCallback(() => signOutUser(), [])
+  const logout = useCallback(() => authService.logout(), [])
 
-  const resetPassword = useCallback((email: string) => sendPasswordReset(email), [])
+  const resetPassword = useCallback(
+    (email: string) => authService.resetPassword(email),
+    []
+  )
 
   const value = useMemo(
     () => ({
       user,
       initializing,
-      isConfigured: isBackendConfigured,
+      isConfigured: authService.isBackendConfigured,
       login,
       register,
       logout,

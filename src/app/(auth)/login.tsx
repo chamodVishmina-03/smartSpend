@@ -13,7 +13,6 @@ import Button from "@/components/Button"
 import Input from "@/components/Input"
 import { useAuth } from "@/context/AuthContext"
 import { colors } from "@/constants/theme"
-import { isValidEmail, MIN_PASSWORD_LENGTH } from "@/domain/rules/validation"
 
 const LoginScreen = () => {
   const { login, isConfigured } = useAuth()
@@ -23,10 +22,6 @@ const LoginScreen = () => {
   const [error, setError] = useState<string | null>(null)
 
   const handleLogin = async () => {
-    if (!isValidEmail(email)) return setError("Enter a valid email address.")
-    if (password.length < MIN_PASSWORD_LENGTH) {
-      return setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`)
-    }
     setError(null)
     setLoading(true)
     try {

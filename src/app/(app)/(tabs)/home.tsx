@@ -15,7 +15,7 @@ import TransactionRow from "@/components/TransactionRow"
 import { useAuth } from "@/context/AuthContext"
 import { useTransactions } from "@/context/TransactionsContext"
 import { colors, radius, shadow } from "@/constants/theme"
-import { Transaction } from "@/domain/models/transaction"
+import { Transaction } from "@/models/transaction"
 import {
   budgetUsagePercent,
   calculateBalance,
@@ -23,7 +23,7 @@ import {
   groupByDay,
   monthTotals,
   TransactionFilter
-} from "@/domain/rules/summary"
+} from "@/business/rules/summary"
 import { formatMoney, formatShortDate, monthLabel } from "@/utils/format"
 
 const FILTERS: { label: string; value: TransactionFilter }[] = [

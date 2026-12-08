@@ -1,76 +1,82 @@
-# SpendSmart – Layered Architecture
+# SpendSmart – 4-Layer Architecture
 
-The app is split into layers. Each layer has one job and may only depend on the
-layers **below** it, so the UI never talks to Firebase directly and the business
-rules can be tested without React or a database.
+The app follows the classic **layered architecture**. Each layer has one job and
+only talks to the layer directly **below** it.
 
 ```
-┌──────────────────────────────────────────────────────────────┐
-│ 1. PRESENTATION   src/app/**   src/components/**             │
-│    Screens, navigation, reusable UI. Shows data, handles taps.│
-└───────────────────────────────┬──────────────────────────────┘
-                                │ calls
-┌───────────────────────────────▼──────────────────────────────┐
-│ 2. APPLICATION    src/context/**                             │
-│    AuthContext, TransactionsContext (React Context +          │
-│    useReducer). Holds global state, loading/error, and       │
-│    coordinates the other layers (e.g. budget alert flow).    │
-└───────────┬───────────────────────────────────┬──────────────┘
-            │ uses                              │ uses
-┌───────────▼────────────────┐   ┌──────────────▼──────────────┐
-│ 3. DOMAIN   src/domain/**  │   │ 4. DATA      src/data/**    │
-│  Pure TypeScript:          │   │  Repositories (CRUD):       │
-│  models + business rules   │◄──┤  transactionRepository      │
-│  (balance, budget alert,   │   │  settingsRepository         │
-│  summaries, validation)    │   │  authRepository             │
-└────────────────────────────┘   └──────────────┬──────────────┘
-                                                │ uses
-┌───────────────────────────────────────────────▼──────────────┐
-│ 5. INFRASTRUCTURE   src/infrastructure/**                    │
-│    Firebase initialisation, notifications, camera/gallery    │
-│    helpers – the only code that touches SDKs & device APIs.  │
-└──────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────┐
+│ 1. PRESENTATION LAYER                                       │
+│    src/app  src/components  src/context                     │
+│    Screens, navigation, reusable UI and UI state            │
+│    (React Context). Shows data and handles user input.      │
+└──────────────────────────────┬──────────────────────────────┘
+                               │ calls
+┌──────────────────────────────▼──────────────────────────────┐
+│ 2. BUSINESS LAYER                                           │
+│    src/business/services   src/business/rules               │
+│    The app's logic: validation, balance, budget alerts,     │
+│    notifications, receipt handling.                         │
+└──────────────────────────────┬──────────────────────────────┘
+                               │ calls
+┌──────────────────────────────▼──────────────────────────────┐
+│ 3. PERSISTENCE LAYER                                        │
+│    src/persistence                                          │
+│    Repositories: save / read / update / delete data         │
+│    (Create-Read-Update-Delete) and map Firebase errors.     │
+└──────────────────────────────┬──────────────────────────────┘
+                               │ uses
+┌──────────────────────────────▼──────────────────────────────┐
+│ 4. DATA LAYER (DATABASE)                                    │
+│    src/database/firebase.ts  +  Cloud Firestore / Auth      │
+│    The database itself and its connection / configuration.  │
+│    Security rules: firestore.rules                          │
+└─────────────────────────────────────────────────────────────┘
 
-Shared (any layer may use): src/constants (theme, icons), src/utils (formatting)
+Cross-cutting (usable by every layer):
+  src/models      entities (Transaction, AppUser)
+  src/constants   theme, category icons/colours
+  src/utils       display formatting
 ```
+
+## What lives where
+
+| Layer | Folder | Contents |
+|---|---|---|
+| Presentation | `app/` | Expo Router screens: login, register, forgot password, home, stats, profile, transaction form, camera |
+| | `components/` | Button, Input, TransactionRow, EmptyState, AuthHero … |
+| | `context/` | `AuthContext`, `TransactionsContext` – global state (`useReducer`), loading / error |
+| Business | `business/services/` | `authService`, `transactionService`, `budgetService`, `receiptService`, `notificationService` |
+| | `business/rules/` | Pure functions: `summary` (balance, totals, grouping), `budget` (80% / 100% alert), `validation`, `dates` |
+| Persistence | `persistence/` | `transactionRepository`, `settingsRepository`, `authRepository` |
+| Data | `database/` | `firebase.ts` – Firebase app, Auth, Firestore connection |
 
 ## Dependency rules
 
-| Layer | May import | Must NOT import |
+| Layer | May use | Must NOT use |
 |---|---|---|
-| Presentation (`app`, `components`) | context, domain, constants, utils | data, infrastructure |
-| Application (`context`) | data, domain, infrastructure, utils | app, components |
-| Domain | domain only | everything else (no React, no Firebase) |
-| Data | domain, infrastructure | context, app, components |
-| Infrastructure | external SDKs only | all app layers |
+| Presentation | business (rules), models, shared | persistence, database, Firebase / device SDKs |
+| Business | persistence, models, shared | database, Firebase, React |
+| Persistence | database, models, shared | business, React |
+| Data | – | everything above |
 
-## Where things live
+Extra rules
+- `business/rules` are **pure functions** (no imports except models) so they are easy to test.
+- Screens and components use services **through `src/context`**, never directly.
 
-| Concern | File |
-|---|---|
-| Transaction / user models, categories | `domain/models/*` |
-| Balance, month totals, category breakdown, filters | `domain/rules/summary.ts` |
-| When to send a budget notification (80% / 100%) | `domain/rules/budget.ts` |
-| Amount, budget, email, password validation | `domain/rules/validation.ts` |
-| Firestore CRUD + live listener | `data/transactionRepository.ts` |
-| Monthly budget storage | `data/settingsRepository.ts` |
-| Firebase Auth + friendly error messages | `data/authRepository.ts` |
-| Global state and reducers | `context/*` |
-| Firebase init (Auth persistence, Firestore) | `infrastructure/firebase.ts` |
-| Local notifications | `infrastructure/notifications.ts` |
-| Gallery picker, image compression | `infrastructure/device.ts` |
-| Screens (Expo Router) | `app/**` |
+These rules are checked automatically: `npm run check:arch`
+(`scripts/check-architecture.js` scans every import and fails on a violation).
 
-## Example data flow – "add an expense"
+## Example – "add an expense"
 
-1. `app/(app)/transaction/form.tsx` validates input with `domain/rules/validation` and calls `addTransaction()`.
-2. `context/TransactionsContext` forwards the request to `data/transactionRepository.createTransaction()`.
-3. The repository writes to Firestore through `infrastructure/firebase`.
-4. Firestore's live listener pushes the new list back; the reducer updates state and every screen re-renders.
-5. The context asks `domain/rules/budget.getBudgetAlert()` whether a threshold was crossed and, if so, calls `infrastructure/notifications.sendBudgetAlert()`.
+1. **Presentation** – `transaction/form.tsx` collects the input and calls `addTransaction()` from `TransactionsContext`.
+2. **Presentation (state)** – the context passes the current list and budget to **`transactionService.addTransaction()`**.
+3. **Business** – the service validates the amount, asks the **`getBudgetAlert()`** rule whether 80 % / 100 % was crossed, and sends a notification through `notificationService`.
+4. **Persistence** – the service calls **`transactionRepository.createTransaction()`**, which writes the document.
+5. **Data** – the repository uses the Firestore connection from **`database/firebase.ts`**.
+6. Firestore's live listener returns the new list: Data → Persistence → Business → context state → screens re-render.
 
 ## Why this design
 
-- **Testable** – business rules are plain functions with no framework.
-- **Replaceable** – switching Firebase to a REST API only changes `data/` and `infrastructure/`.
-- **Readable** – screens contain layout and interaction, not calculations or database code.
+- **Separation of concerns** – UI, logic, data access and storage are independent.
+- **Replaceable** – switching Firebase to a REST API only changes `persistence/` and `database/`.
+- **Testable** – business rules are plain functions without React or a database.

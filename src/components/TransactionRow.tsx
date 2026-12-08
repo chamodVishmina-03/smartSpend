@@ -7,7 +7,7 @@ import {
   categoryColor,
   categoryTint
 } from "@/constants/categoryIcons"
-import { Transaction } from "@/domain/models/transaction"
+import { Transaction } from "@/models/transaction"
 import { formatMoney } from "@/utils/format"
 
 interface Props {

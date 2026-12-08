@@ -26,9 +26,9 @@ import {
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
   TransactionType
-} from "@/domain/models/transaction"
-import { daysAgo } from "@/domain/rules/dates"
-import { parseAmount } from "@/domain/rules/validation"
+} from "@/models/transaction"
+import { daysAgo } from "@/business/rules/dates"
+import { parseAmount } from "@/business/rules/validation"
 import { formatShortDate } from "@/utils/format"
 
 /** One screen for CREATE (no id) and UPDATE / DELETE (?id=...) */

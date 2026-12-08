@@ -6,8 +6,8 @@ import Input from "@/components/Input"
 import { useAuth } from "@/context/AuthContext"
 import { useTransactions } from "@/context/TransactionsContext"
 import { colors, radius, shadow } from "@/constants/theme"
-import { monthTotals } from "@/domain/rules/summary"
-import { parseBudget } from "@/domain/rules/validation"
+import { monthTotals } from "@/business/rules/summary"
+import { parseBudget } from "@/business/rules/validation"
 import { formatMoney } from "@/utils/format"
 
 const ProfileScreen = () => {

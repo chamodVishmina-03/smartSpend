@@ -1,5 +1,5 @@
-import { Transaction, TransactionType } from "@/domain/models/transaction"
-import { inMonth } from "@/domain/rules/dates"
+import { Transaction, TransactionType } from "@/models/transaction"
+import { inMonth } from "@/business/rules/dates"
 
 export type TransactionFilter = "all" | TransactionType
 

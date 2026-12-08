@@ -9,21 +9,23 @@ import {
   useRef
 } from "react"
 import { useAuth } from "@/context/AuthContext"
+import { observeBudget, setMonthlyBudget as saveBudget } from "@/business/services/budgetService"
 import {
-  createTransaction,
-  deleteTransaction,
-  subscribeToTransactions,
-  updateTransaction
-} from "@/data/transactionRepository"
-import { saveBudget, subscribeToBudget } from "@/data/settingsRepository"
-import { Transaction, TransactionInput } from "@/domain/models/transaction"
-import { inMonth } from "@/domain/rules/dates"
-import { getBudgetAlert } from "@/domain/rules/budget"
-import { monthTotals } from "@/domain/rules/summary"
-import { compressToDataUri, pickReceiptFromLibrary } from "@/infrastructure/device"
-import { sendBudgetAlert } from "@/infrastructure/notifications"
-import { formatMoney } from "@/utils/format"
+  pickReceiptFromGallery,
+  prepareReceipt
+} from "@/business/services/receiptService"
+import {
+  addTransaction as addTransactionService,
+  editTransaction as editTransactionService,
+  observeTransactions,
+  removeTransaction as removeTransactionService
+} from "@/business/services/transactionService"
+import { Transaction, TransactionInput } from "@/models/transaction"
 
+/**
+ * Presentation-side STATE only: holds the data screens need (list, budget,
+ * loading, error) and delegates every action to the business services.
+ */
 interface State {
   transactions: Transaction[]
   monthlyBudget: number
@@ -91,19 +93,19 @@ export const TransactionsProvider = ({ children }: { children: ReactNode }) => {
     stateRef.current = state
   }, [state])
 
-  // Live-sync with Firestore whenever the signed-in user changes
+  // Live-sync with the business services whenever the signed-in user changes
   useEffect(() => {
     if (!uid) {
       dispatch({ type: "RESET" })
       return
     }
     dispatch({ type: "LOADING" })
-    const unsubTx = subscribeToTransactions(
+    const unsubTx = observeTransactions(
       uid,
       (items) => dispatch({ type: "SET_TRANSACTIONS", items }),
       (e) => dispatch({ type: "ERROR", message: e.message })
     )
-    const unsubBudget = subscribeToBudget(uid, (budget) =>
+    const unsubBudget = observeBudget(uid, (budget) =>
       dispatch({ type: "SET_BUDGET", budget })
     )
     return () => {
@@ -112,42 +114,21 @@ export const TransactionsProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [uid])
 
-  /** Uses the domain rule to decide if a notification must be sent */
-  const checkBudget = useCallback((before: number, after: number) => {
-    const budget = stateRef.current.monthlyBudget
-    const alert = getBudgetAlert(before, after, budget)
-    if (!alert) return
-    if (alert.level === "exceeded") {
-      sendBudgetAlert(
-        "Budget exceeded",
-        `You've spent ${formatMoney(after)} of your ${formatMoney(budget)} budget.`
-      )
-    } else {
-      sendBudgetAlert(
-        "Budget warning",
-        `You've used ${alert.percent}% of your monthly budget.`
-      )
-    }
-  }, [])
-
-  const monthSpent = () => monthTotals(stateRef.current.transactions, 0).expense
-
   const addTransaction = useCallback(
     async (input: TransactionInput) => {
       if (!uid) throw new Error("Not signed in")
-      const before = monthSpent()
-      await createTransaction(uid, input)
-      if (input.type === "expense" && inMonth(input.date, 0)) {
-        checkBudget(before, before + input.amount)
-      }
+      await addTransactionService(uid, input, {
+        transactions: stateRef.current.transactions,
+        monthlyBudget: stateRef.current.monthlyBudget
+      })
     },
-    [uid, checkBudget]
+    [uid]
   )
 
   const editTransaction = useCallback(
     async (id: string, input: TransactionInput) => {
       if (!uid) throw new Error("Not signed in")
-      await updateTransaction(uid, id, input)
+      await editTransactionService(uid, id, input)
     },
     [uid]
   )
@@ -155,7 +136,7 @@ export const TransactionsProvider = ({ children }: { children: ReactNode }) => {
   const removeTransaction = useCallback(
     async (id: string) => {
       if (!uid) throw new Error("Not signed in")
-      await deleteTransaction(uid, id)
+      await removeTransactionService(uid, id)
     },
     [uid]
   )
@@ -181,8 +162,8 @@ export const TransactionsProvider = ({ children }: { children: ReactNode }) => {
       removeTransaction,
       setMonthlyBudget,
       setDraftReceipt,
-      pickReceiptFromGallery: pickReceiptFromLibrary,
-      prepareReceipt: compressToDataUri
+      pickReceiptFromGallery,
+      prepareReceipt
     }),
     [
       state,

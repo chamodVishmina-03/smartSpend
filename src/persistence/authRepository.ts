@@ -7,8 +7,8 @@ import {
   updateProfile,
   User
 } from "firebase/auth"
-import { auth, isFirebaseConfigured } from "@/infrastructure/firebase"
-import { AppUser } from "@/domain/models/user"
+import { auth, isFirebaseConfigured } from "@/database/firebase"
+import { AppUser } from "@/models/user"
 
 /** True when the Firebase keys from .env are present */
 export const isBackendConfigured = isFirebaseConfigured
