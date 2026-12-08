@@ -17,7 +17,7 @@ const RootNavigator = () => {
   }
 
   // Stack.Protected removes routes from the navigator when the guard is false,
-  // so signed-out users can never reach the journal screens.
+  // so signed-out users can never reach the app screens.
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!!user}>
