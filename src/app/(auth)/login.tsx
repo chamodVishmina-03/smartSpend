@@ -8,7 +8,7 @@ import {
   View
 } from "react-native"
 import { Link } from "expo-router"
-import MaterialIcons from "@react-native-vector-icons/material-icons"
+import AuthHero from "@/components/AuthHero"
 import Button from "@/components/Button"
 import Input from "@/components/Input"
 import { useAuth } from "@/context/AuthContext"
@@ -40,49 +40,55 @@ const LoginScreen = () => {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: colors.background }}
+      style={{ flex: 1, backgroundColor: colors.primary }}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
-        contentContainerStyle={styles.container}
+        contentContainerStyle={{ flexGrow: 1 }}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        <View style={styles.logo}>
-          <MaterialIcons name="account-balance-wallet" size={56} color="#fff" />
-        </View>
-        <Text style={styles.title}>SpendSmart</Text>
-        <Text style={styles.subtitle}>Track every rupee, stay on budget.</Text>
-
-        {!isConfigured && (
-          <Text style={styles.warning}>
-            Firebase is not configured. Add your keys to a .env file (see README).
-          </Text>
-        )}
-
-        <Input
-          label="Email"
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          keyboardType="email-address"
-          placeholder="you@example.com"
+        <AuthHero
+          icon="account-balance-wallet"
+          title="SpendSmart"
+          subtitle="Track every rupee, stay on budget."
         />
-        <Input
-          label="Password"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          placeholder="••••••••"
-        />
-        {!!error && <Text style={styles.error}>{error}</Text>}
 
-        <Button title="Sign in" onPress={handleLogin} loading={loading} />
+        <View style={styles.sheet}>
+          <Text style={styles.heading}>Welcome back</Text>
+          <Text style={styles.sub}>Sign in to continue</Text>
 
-        <View style={styles.footer}>
-          <Text style={{ color: colors.textMuted }}>New here? </Text>
-          <Link href="/register" style={styles.link}>
-            Create an account
-          </Link>
+          {!isConfigured && (
+            <Text style={styles.warning}>
+              Firebase is not configured. Add your keys to a .env file (see README).
+            </Text>
+          )}
+
+          <Input
+            label="Email"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            keyboardType="email-address"
+            placeholder="you@example.com"
+          />
+          <Input
+            label="Password"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            placeholder="••••••••"
+          />
+          {!!error && <Text style={styles.error}>{error}</Text>}
+
+          <Button title="Sign in" onPress={handleLogin} loading={loading} />
+
+          <View style={styles.footer}>
+            <Text style={{ color: colors.textMuted }}>New here? </Text>
+            <Link href="/register" style={styles.link}>
+              Create an account
+            </Link>
+          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -90,38 +96,34 @@ const LoginScreen = () => {
 }
 
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, justifyContent: "center", padding: 24 },
-  logo: {
-    alignSelf: "center",
-    width: 96,
-    height: 96,
-    borderRadius: 28,
-    backgroundColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 16
+  sheet: {
+    flexGrow: 1,
+    backgroundColor: colors.background,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    marginTop: -28,
+    padding: 24,
+    paddingTop: 28
   },
-  title: {
-    fontSize: 32,
-    fontWeight: "800",
-    color: colors.text,
-    textAlign: "center"
-  },
-  subtitle: {
-    color: colors.textMuted,
-    textAlign: "center",
-    marginBottom: 32,
-    marginTop: 4
-  },
+  heading: { fontSize: 24, fontWeight: "800", color: colors.text },
+  sub: { color: colors.textMuted, marginTop: 2, marginBottom: 22 },
   warning: {
     backgroundColor: "#FFF4E5",
     color: "#8A5200",
     padding: 12,
-    borderRadius: 10,
+    borderRadius: 12,
     marginBottom: 16,
     fontSize: 13
   },
-  error: { color: colors.danger, marginBottom: 12, textAlign: "center" },
+  error: {
+    color: colors.danger,
+    backgroundColor: colors.dangerSoft,
+    padding: 10,
+    borderRadius: 10,
+    marginBottom: 14,
+    textAlign: "center",
+    fontSize: 13
+  },
   footer: { flexDirection: "row", justifyContent: "center", marginTop: 24 },
   link: { color: colors.primary, fontWeight: "700" }
 })

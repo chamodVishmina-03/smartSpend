@@ -15,9 +15,19 @@ interface Props extends TextInputProps {
   error?: string | null
 }
 
-const Input = ({ label, error, style, multiline, secureTextEntry, ...rest }: Props) => {
+const Input = ({
+  label,
+  error,
+  style,
+  multiline,
+  secureTextEntry,
+  onFocus,
+  onBlur,
+  ...rest
+}: Props) => {
   // Password fields get a show / hide (eye) toggle
   const [hidden, setHidden] = useState(true)
+  const [focused, setFocused] = useState(false)
 
   return (
     <View style={styles.wrapper}>
@@ -27,10 +37,19 @@ const Input = ({ label, error, style, multiline, secureTextEntry, ...rest }: Pro
           placeholderTextColor={colors.textMuted}
           multiline={multiline}
           secureTextEntry={secureTextEntry && hidden}
+          onFocus={(e) => {
+            setFocused(true)
+            onFocus?.(e)
+          }}
+          onBlur={(e) => {
+            setFocused(false)
+            onBlur?.(e)
+          }}
           style={[
             styles.input,
             multiline && styles.multiline,
             secureTextEntry && { paddingRight: 48 },
+            focused && styles.focused,
             !!error && { borderColor: colors.danger },
             style
           ]}
@@ -62,14 +81,15 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: "600", color: colors.text, marginBottom: 6 },
   input: {
     backgroundColor: colors.surface,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.border,
     borderRadius: radius.md,
-    paddingHorizontal: 14,
-    height: 50,
+    paddingHorizontal: 16,
+    height: 52,
     fontSize: 16,
     color: colors.text
   },
+  focused: { borderColor: colors.primary },
   multiline: { height: 120, paddingTop: 12, textAlignVertical: "top" },
   eye: {
     position: "absolute",

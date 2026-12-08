@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from "react"
 import {
   ActivityIndicator,
-  FlatList,
   Pressable,
+  SectionList,
   StyleSheet,
   Text,
   View
@@ -14,21 +14,28 @@ import EmptyState from "@/components/EmptyState"
 import TransactionRow from "@/components/TransactionRow"
 import { useAuth } from "@/context/AuthContext"
 import { useTransactions } from "@/context/TransactionsContext"
-import { colors, radius } from "@/constants/theme"
+import { colors, radius, shadow } from "@/constants/theme"
+import { Transaction } from "@/domain/models/transaction"
 import {
   budgetUsagePercent,
   calculateBalance,
   filterByType,
+  groupByDay,
   monthTotals,
   TransactionFilter
 } from "@/domain/rules/summary"
-import { formatMoney, monthLabel } from "@/utils/format"
+import { formatMoney, formatShortDate, monthLabel } from "@/utils/format"
 
 const FILTERS: { label: string; value: TransactionFilter }[] = [
   { label: "All", value: "all" },
   { label: "Expense", value: "expense" },
   { label: "Income", value: "income" }
 ]
+
+interface Section {
+  title: string
+  data: Transaction[]
+}
 
 const HomeScreen = () => {
   const { user } = useAuth()
@@ -43,9 +50,15 @@ const HomeScreen = () => {
   )
   const balance = calculateBalance(monthlyBudget, monthIncome, monthExpense)
   const usage = budgetUsagePercent(monthExpense, monthlyBudget)
+  const over = monthlyBudget > 0 && monthExpense > monthlyBudget
+  const barColor = over || usage >= 80 ? colors.danger : colors.success
 
-  const visible = useMemo(
-    () => filterByType(transactions, filter),
+  const sections: Section[] = useMemo(
+    () =>
+      groupByDay(filterByType(transactions, filter)).map((g) => ({
+        title: formatShortDate(g.day),
+        data: g.items
+      })),
     [transactions, filter]
   )
 
@@ -55,72 +68,108 @@ const HomeScreen = () => {
     []
   )
 
-  const pct = Math.min(100, usage)
-  const over = usage > 100
+  const name = user?.displayName?.split(" ")[0] || "there"
+  const initial = (user?.displayName || user?.email || "?").charAt(0).toUpperCase()
 
   const header = (
     <View>
-      <Text style={styles.greet}>
-        Hi, {user?.displayName?.split(" ")[0] || "there"}
-      </Text>
-      <Text style={styles.month}>{monthLabel(0)}</Text>
+      {/* Greeting */}
+      <View style={styles.topRow}>
+        <View>
+          <Text style={styles.greet}>Hello, {name}</Text>
+          <Text style={styles.month}>{monthLabel(0)}</Text>
+        </View>
+        <Pressable
+          style={styles.avatar}
+          onPress={() => router.push("/profile")}
+          accessibilityLabel="Open profile"
+        >
+          <Text style={styles.avatarText}>{initial}</Text>
+        </Pressable>
+      </View>
 
+      {/* Balance card */}
       <View style={styles.balanceCard}>
-        <Text style={styles.balanceLabel}>Total balance</Text>
+        <View style={styles.circleA} />
+        <View style={styles.circleB} />
+        <Text style={styles.balanceLabel}>Balance left this month</Text>
         <Text style={styles.balanceValue}>{formatMoney(balance)}</Text>
-        <View style={styles.flow}>
-          <View style={styles.flowItem}>
-            <MaterialIcons name="south-west" size={16} color="#BFF0D6" />
-            <Text style={styles.flowText}>{formatMoney(monthIncome)}</Text>
+        <View style={styles.flowRow}>
+          <View style={styles.flowPill}>
+            <View style={[styles.flowIcon, { backgroundColor: "rgba(255,255,255,0.22)" }]}>
+              <MaterialIcons name="south-west" size={16} color="#fff" />
+            </View>
+            <View>
+              <Text style={styles.flowLabel}>Income</Text>
+              <Text style={styles.flowValue}>{formatMoney(monthIncome)}</Text>
+            </View>
           </View>
-          <View style={styles.flowItem}>
-            <MaterialIcons name="north-east" size={16} color="#FFC9C9" />
-            <Text style={styles.flowText}>{formatMoney(monthExpense)}</Text>
+          <View style={styles.flowPill}>
+            <View style={[styles.flowIcon, { backgroundColor: "rgba(255,255,255,0.22)" }]}>
+              <MaterialIcons name="north-east" size={16} color="#fff" />
+            </View>
+            <View>
+              <Text style={styles.flowLabel}>Expenses</Text>
+              <Text style={styles.flowValue}>{formatMoney(monthExpense)}</Text>
+            </View>
           </View>
         </View>
       </View>
 
+      {/* Budget card */}
       {monthlyBudget > 0 ? (
-        <View style={styles.budget}>
-          <View style={styles.budgetRow}>
+        <View style={styles.budgetCard}>
+          <View style={styles.budgetTop}>
             <Text style={styles.budgetTitle}>Monthly budget</Text>
-            <Text style={{ color: over ? colors.danger : colors.textMuted, fontSize: 12 }}>
-              {Math.round(usage)}% of{" "}
-              {formatMoney(monthlyBudget)}
-            </Text>
+            <View
+              style={[
+                styles.usagePill,
+                { backgroundColor: over || usage >= 80 ? colors.dangerSoft : colors.successSoft }
+              ]}
+            >
+              <Text style={[styles.usageText, { color: barColor }]}>
+                {Math.round(usage)}% used
+              </Text>
+            </View>
           </View>
           <View style={styles.track}>
             <View
               style={[
                 styles.fill,
-                {
-                  width: `${pct}%`,
-                  backgroundColor: pct >= 80 ? colors.danger : colors.success
-                }
+                { width: `${Math.min(100, usage)}%`, backgroundColor: barColor }
               ]}
             />
           </View>
+          <Text style={styles.budgetFoot}>
+            {over
+              ? `Over budget by ${formatMoney(monthExpense - monthlyBudget)}`
+              : `${formatMoney(monthlyBudget - monthExpense)} left of ${formatMoney(monthlyBudget)}`}
+          </Text>
         </View>
       ) : (
-        <Pressable
-          style={styles.budgetHint}
-          onPress={() => router.push("/profile")}
-        >
-          <MaterialIcons name="savings" size={18} color={colors.primary} />
-          <Text style={{ color: colors.primaryDark, flex: 1 }}>
-            Set a monthly budget in Profile to get spending alerts.
+        <Pressable style={styles.budgetHint} onPress={() => router.push("/profile")}>
+          <View style={styles.hintIcon}>
+            <MaterialIcons name="savings" size={20} color={colors.primary} />
+          </View>
+          <Text style={styles.hintText}>
+            Set a monthly budget in Profile to track spending and get alerts.
           </Text>
+          <MaterialIcons name="chevron-right" size={22} color={colors.primary} />
         </Pressable>
       )}
 
-      <View style={styles.filters}>
+      {/* Filter */}
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionTitle}>Transactions</Text>
+      </View>
+      <View style={styles.segment}>
         {FILTERS.map((f) => (
           <Pressable
             key={f.value}
             onPress={() => setFilter(f.value)}
-            style={[styles.chip, filter === f.value && styles.chipActive]}
+            style={[styles.segItem, filter === f.value && styles.segActive]}
           >
-            <Text style={[styles.chipText, filter === f.value && { color: "#fff" }]}>
+            <Text style={[styles.segText, filter === f.value && { color: colors.primary }]}>
               {f.label}
             </Text>
           </Pressable>
@@ -139,73 +188,168 @@ const HomeScreen = () => {
   }
 
   return (
-    <View style={{ flex: 1 }}>
-      <FlatList
-        data={visible}
-        keyExtractor={(t) => t.id}
-        renderItem={({ item }) => (
-          <TransactionRow item={item} onPress={openTransaction} />
-        )}
-        ListHeaderComponent={header}
-        ListEmptyComponent={
-          <EmptyState
-            icon="receipt-long"
-            title="No transactions yet"
-            message="Tap the + tab to add your first expense or income."
-          />
-        }
-        contentContainerStyle={[styles.list, { paddingTop: insets.top + 16 }]}
-        initialNumToRender={10}
-        windowSize={7}
-        removeClippedSubviews
-      />
-    </View>
+    <SectionList
+      sections={sections}
+      keyExtractor={(t) => t.id}
+      renderItem={({ item }) => <TransactionRow item={item} onPress={openTransaction} />}
+      renderSectionHeader={({ section }) => (
+        <Text style={styles.dayLabel}>{section.title}</Text>
+      )}
+      stickySectionHeadersEnabled={false}
+      ListHeaderComponent={header}
+      ListEmptyComponent={
+        <EmptyState
+          icon="receipt-long"
+          title="No transactions yet"
+          message="Tap the + tab to add your first expense or income."
+        />
+      }
+      contentContainerStyle={[styles.list, { paddingTop: insets.top + 16 }]}
+      initialNumToRender={10}
+      windowSize={7}
+    />
   )
 }
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  list: { padding: 16, paddingBottom: 40 },
-  greet: { fontSize: 13, color: colors.textMuted },
-  month: { fontSize: 20, fontWeight: "800", color: colors.text, marginBottom: 12 },
+  list: { paddingHorizontal: 16, paddingBottom: 32 },
+  topRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 16
+  },
+  greet: { fontSize: 14, color: colors.textMuted },
+  month: { fontSize: 22, fontWeight: "800", color: colors.text, marginTop: 2 },
+  avatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.primarySoft,
+    alignItems: "center",
+    justifyContent: "center"
+  },
+  avatarText: { fontSize: 18, fontWeight: "800", color: colors.primary },
+
   balanceCard: {
     backgroundColor: colors.primary,
-    borderRadius: radius.lg,
-    padding: 18,
-    marginBottom: 14
+    borderRadius: radius.xl,
+    padding: 20,
+    marginBottom: 14,
+    overflow: "hidden",
+    shadowColor: colors.primary,
+    shadowOpacity: 0.35,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 6
   },
-  balanceLabel: { color: "#CDEBED", fontSize: 13 },
-  balanceValue: { color: "#fff", fontSize: 30, fontWeight: "800", marginVertical: 4 },
-  flow: { flexDirection: "row", justifyContent: "space-between", marginTop: 8 },
-  flowItem: { flexDirection: "row", alignItems: "center", gap: 4 },
-  flowText: { color: "#fff", fontWeight: "600", fontSize: 13 },
-  budget: { marginBottom: 14 },
-  budgetRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 6 },
-  budgetTitle: { fontWeight: "600", color: colors.text, fontSize: 13 },
-  track: { height: 8, borderRadius: 4, backgroundColor: colors.border },
-  fill: { height: 8, borderRadius: 4 },
+  circleA: {
+    position: "absolute",
+    top: -50,
+    right: -40,
+    width: 170,
+    height: 170,
+    borderRadius: 85,
+    backgroundColor: "rgba(255,255,255,0.09)"
+  },
+  circleB: {
+    position: "absolute",
+    bottom: -60,
+    left: -30,
+    width: 130,
+    height: 130,
+    borderRadius: 65,
+    backgroundColor: "rgba(255,255,255,0.07)"
+  },
+  balanceLabel: { color: "#CDEBED", fontSize: 13, fontWeight: "600" },
+  balanceValue: { color: "#fff", fontSize: 34, fontWeight: "800", marginVertical: 6 },
+  flowRow: { flexDirection: "row", gap: 10, marginTop: 10 },
+  flowPill: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: "rgba(255,255,255,0.14)",
+    borderRadius: radius.md,
+    padding: 10
+  },
+  flowIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center"
+  },
+  flowLabel: { color: "#CDEBED", fontSize: 11 },
+  flowValue: { color: "#fff", fontSize: 13, fontWeight: "700" },
+
+  budgetCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    padding: 16,
+    marginBottom: 6,
+    ...shadow.card
+  },
+  budgetTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12
+  },
+  budgetTitle: { fontWeight: "700", color: colors.text, fontSize: 15 },
+  usagePill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
+  usageText: { fontSize: 12, fontWeight: "700" },
+  track: { height: 10, borderRadius: 5, backgroundColor: colors.border },
+  fill: { height: 10, borderRadius: 5 },
+  budgetFoot: { marginTop: 10, fontSize: 12, color: colors.textMuted },
   budgetHint: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: 10,
     backgroundColor: colors.primarySoft,
-    padding: 12,
-    borderRadius: radius.md,
-    marginBottom: 14
+    padding: 14,
+    borderRadius: radius.lg,
+    marginBottom: 6
   },
-  filters: { flexDirection: "row", gap: 8, marginBottom: 4 },
-  chip: {
-    paddingHorizontal: 16,
-    paddingVertical: 7,
-    borderRadius: radius.pill,
+  hintIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border
+    alignItems: "center",
+    justifyContent: "center"
   },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { color: colors.text, fontWeight: "600", fontSize: 13 },
+  hintText: { flex: 1, color: colors.primaryDark, fontSize: 13 },
+
+  sectionHeader: { marginTop: 18, marginBottom: 10 },
+  sectionTitle: { fontSize: 18, fontWeight: "800", color: colors.text },
+  segment: {
+    flexDirection: "row",
+    backgroundColor: colors.border,
+    borderRadius: radius.pill,
+    padding: 4,
+    marginBottom: 6
+  },
+  segItem: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 9,
+    borderRadius: radius.pill
+  },
+  segActive: { backgroundColor: colors.surface, ...shadow.card },
+  segText: { fontSize: 13, fontWeight: "700", color: colors.textMuted },
+  dayLabel: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: colors.textMuted,
+    marginTop: 14,
+    marginBottom: 8,
+    textTransform: "uppercase",
+    letterSpacing: 0.5
+  },
   error: {
-    backgroundColor: "#FDECEC",
+    backgroundColor: colors.dangerSoft,
     color: colors.danger,
     padding: 12,
     borderRadius: 10,

@@ -1,3 +1,4 @@
+import { StyleSheet, View } from "react-native"
 import { Tabs, router } from "expo-router"
 import MaterialIcons from "@react-native-vector-icons/material-icons"
 import { colors } from "@/constants/theme"
@@ -7,7 +8,11 @@ const TabsLayout = () => (
     screenOptions={{
       tabBarActiveTintColor: colors.primary,
       tabBarInactiveTintColor: colors.textMuted,
-      headerTitleStyle: { color: colors.text, fontWeight: "700" },
+      tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+      tabBarStyle: styles.tabBar,
+      headerStyle: { backgroundColor: colors.background },
+      headerShadowVisible: false,
+      headerTitleStyle: { color: colors.text, fontWeight: "800" },
       sceneStyle: { backgroundColor: colors.background }
     }}
   >
@@ -24,9 +29,12 @@ const TabsLayout = () => (
     <Tabs.Screen
       name="add"
       options={{
-        title: "Add",
-        tabBarIcon: ({ color, size }) => (
-          <MaterialIcons name="add-circle" color={color} size={size + 6} />
+        title: "",
+        tabBarLabel: "",
+        tabBarIcon: () => (
+          <View style={styles.addButton}>
+            <MaterialIcons name="add" color="#fff" size={28} />
+          </View>
         )
       }}
       listeners={{
@@ -56,5 +64,30 @@ const TabsLayout = () => (
     />
   </Tabs>
 )
+
+const styles = StyleSheet.create({
+  tabBar: {
+    backgroundColor: colors.surface,
+    borderTopWidth: 0,
+    elevation: 12,
+    shadowColor: "#0B2A33",
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: -4 }
+  },
+  addButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.primary,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: colors.primary,
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6
+  }
+})
 
 export default TabsLayout

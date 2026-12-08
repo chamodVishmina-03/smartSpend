@@ -6,7 +6,7 @@ interface Props {
   onPress: () => void
   loading?: boolean
   disabled?: boolean
-  variant?: "primary" | "outline" | "danger"
+  variant?: "primary" | "outline" | "danger" | "soft"
 }
 
 const Button = ({
@@ -17,6 +17,12 @@ const Button = ({
   variant = "primary"
 }: Props) => {
   const isDisabled = disabled || loading
+  const textColor =
+    variant === "outline"
+      ? colors.primary
+      : variant === "soft"
+        ? colors.danger
+        : "#fff"
   return (
     <Pressable
       onPress={onPress}
@@ -27,17 +33,15 @@ const Button = ({
         variant === "primary" && styles.primary,
         variant === "outline" && styles.outline,
         variant === "danger" && styles.danger,
-        (pressed || isDisabled) && { opacity: isDisabled ? 0.5 : 0.8 }
+        variant === "soft" && styles.soft,
+        pressed && { transform: [{ scale: 0.98 }], opacity: 0.9 },
+        isDisabled && { opacity: 0.5 }
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={variant === "outline" ? colors.primary : "#fff"} />
+        <ActivityIndicator color={textColor} />
       ) : (
-        <Text
-          style={[styles.text, variant === "outline" && { color: colors.primary }]}
-        >
-          {title}
-        </Text>
+        <Text style={[styles.text, { color: textColor }]}>{title}</Text>
       )}
     </Pressable>
   )
@@ -45,20 +49,28 @@ const Button = ({
 
 const styles = StyleSheet.create({
   base: {
-    height: 52,
-    borderRadius: radius.md,
+    height: 54,
+    borderRadius: radius.lg,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 20
   },
-  primary: { backgroundColor: colors.primary },
+  primary: {
+    backgroundColor: colors.primary,
+    shadowColor: colors.primary,
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 4
+  },
   danger: { backgroundColor: colors.danger },
+  soft: { backgroundColor: colors.dangerSoft },
   outline: {
     backgroundColor: "transparent",
     borderWidth: 1.5,
     borderColor: colors.primary
   },
-  text: { color: "#fff", fontSize: 16, fontWeight: "700" }
+  text: { fontSize: 16, fontWeight: "700" }
 })
 
 export default Button

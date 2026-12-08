@@ -7,6 +7,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View
 } from "react-native"
 import { Image } from "expo-image"
@@ -16,8 +17,11 @@ import MaterialIcons from "@react-native-vector-icons/material-icons"
 import Button from "@/components/Button"
 import Input from "@/components/Input"
 import { useTransactions } from "@/context/TransactionsContext"
-import { colors, radius } from "@/constants/theme"
-import { CATEGORY_ICONS } from "@/constants/categoryIcons"
+import { colors, radius, shadow } from "@/constants/theme"
+import {
+  CATEGORY_ICONS,
+  categoryColor
+} from "@/constants/categoryIcons"
 import {
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
@@ -57,6 +61,7 @@ const TransactionFormScreen = () => {
   useEffect(() => () => setDraftReceipt(null), [setDraftReceipt])
 
   const categories = type === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES
+  const typeColor = type === "expense" ? colors.danger : colors.success
 
   const switchType = (next: TransactionType) => {
     setType(next)
@@ -127,8 +132,13 @@ const TransactionFormScreen = () => {
           <Text style={styles.headerTitle}>
             {existing ? "Edit transaction" : "New transaction"}
           </Text>
-          <Pressable hitSlop={12} onPress={() => router.back()} accessibilityLabel="Close">
-            <MaterialIcons name="close" size={26} color={colors.text} />
+          <Pressable
+            style={styles.close}
+            hitSlop={12}
+            onPress={() => router.back()}
+            accessibilityLabel="Close"
+          >
+            <MaterialIcons name="close" size={22} color={colors.text} />
           </Pressable>
         </View>
 
@@ -138,44 +148,67 @@ const TransactionFormScreen = () => {
             <Pressable
               key={t}
               onPress={() => switchType(t)}
-              style={[styles.segItem, type === t && styles.segActive]}
+              style={[
+                styles.segItem,
+                type === t && {
+                  backgroundColor: t === "expense" ? colors.danger : colors.success
+                }
+              ]}
             >
-              <Text style={[styles.segText, type === t && { color: colors.text }]}>
+              <MaterialIcons
+                name={t === "expense" ? "north-east" : "south-west"}
+                size={16}
+                color={type === t ? "#fff" : colors.textMuted}
+              />
+              <Text style={[styles.segText, type === t && { color: "#fff" }]}>
                 {t === "expense" ? "Expense" : "Income"}
               </Text>
             </Pressable>
           ))}
         </View>
 
-        <Input
-          label="Amount (Rs.) *"
-          value={amount}
-          onChangeText={(v) => {
-            setAmount(v.replace(/[^0-9.]/g, ""))
-            setError(null)
-          }}
-          keyboardType="decimal-pad"
-          placeholder="1500"
-          style={styles.amountInput}
-          error={error}
-        />
+        {/* Big amount field */}
+        <View style={[styles.amountCard, !!error && { borderColor: colors.danger }]}>
+          <Text style={styles.amountLabel}>Amount</Text>
+          <View style={styles.amountRow}>
+            <Text style={[styles.currency, { color: typeColor }]}>Rs.</Text>
+            <TextInput
+              style={[styles.amountInput, { color: typeColor }]}
+              value={amount}
+              onChangeText={(v) => {
+                setAmount(v.replace(/[^0-9.]/g, ""))
+                setError(null)
+              }}
+              keyboardType="decimal-pad"
+              placeholder="0"
+              placeholderTextColor={colors.border}
+            />
+          </View>
+        </View>
+        {!!error && <Text style={styles.error}>{error}</Text>}
 
         <Text style={styles.label}>Category</Text>
         <View style={styles.chips}>
-          {categories.map((c) => (
-            <Pressable
-              key={c}
-              onPress={() => setCategory(c)}
-              style={[styles.chip, category === c && styles.chipActive]}
-            >
-              <MaterialIcons
-                name={CATEGORY_ICONS[c]}
-                size={15}
-                color={category === c ? "#fff" : colors.textMuted}
-              />
-              <Text style={[styles.chipText, category === c && { color: "#fff" }]}>{c}</Text>
-            </Pressable>
-          ))}
+          {categories.map((c) => {
+            const active = category === c
+            return (
+              <Pressable
+                key={c}
+                onPress={() => setCategory(c)}
+                style={[
+                  styles.chip,
+                  active && { backgroundColor: categoryColor(c), borderColor: categoryColor(c) }
+                ]}
+              >
+                <MaterialIcons
+                  name={CATEGORY_ICONS[c]}
+                  size={16}
+                  color={active ? "#fff" : categoryColor(c)}
+                />
+                <Text style={[styles.chipText, active && { color: "#fff" }]}>{c}</Text>
+              </Pressable>
+            )
+          })}
         </View>
 
         <Text style={styles.label}>Date</Text>
@@ -202,18 +235,20 @@ const TransactionFormScreen = () => {
           )}
         </View>
 
-        <Input
-          label="Note"
-          value={note}
-          onChangeText={setNote}
-          placeholder="Lunch with friends"
-          maxLength={80}
-        />
+        <View style={{ marginTop: 18 }}>
+          <Input
+            label="Note"
+            value={note}
+            onChangeText={setNote}
+            placeholder="Lunch with friends"
+            maxLength={80}
+          />
+        </View>
 
         {/* Optional receipt */}
         <Text style={styles.label}>Receipt (optional)</Text>
         {currentReceipt ? (
-          <View style={{ marginBottom: 16 }}>
+          <View style={styles.receiptBox}>
             <Image source={{ uri: currentReceipt }} style={styles.receipt} contentFit="cover" />
             <Pressable
               style={styles.removeReceipt}
@@ -223,17 +258,17 @@ const TransactionFormScreen = () => {
               }}
             >
               <MaterialIcons name="delete-outline" size={18} color={colors.danger} />
-              <Text style={{ color: colors.danger, fontWeight: "600" }}>Remove receipt</Text>
+              <Text style={{ color: colors.danger, fontWeight: "700" }}>Remove receipt</Text>
             </Pressable>
           </View>
         ) : (
           <View style={styles.receiptActions}>
             <Pressable style={styles.receiptBtn} onPress={() => router.push("/camera")}>
-              <MaterialIcons name="photo-camera" size={20} color={colors.primary} />
+              <MaterialIcons name="photo-camera" size={22} color={colors.primary} />
               <Text style={styles.receiptBtnText}>Camera</Text>
             </Pressable>
             <Pressable style={styles.receiptBtn} onPress={chooseReceipt}>
-              <MaterialIcons name="photo-library" size={20} color={colors.primary} />
+              <MaterialIcons name="photo-library" size={22} color={colors.primary} />
               <Text style={styles.receiptBtnText}>Gallery</Text>
             </Pressable>
           </View>
@@ -244,7 +279,7 @@ const TransactionFormScreen = () => {
             title={existing ? "Save changes" : "Save transaction"}
             onPress={handleSave}
           />
-          {existing && <Button title="Delete transaction" variant="danger" onPress={handleDelete} />}
+          {existing && <Button title="Delete transaction" variant="soft" onPress={handleDelete} />}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -259,29 +294,63 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 20
   },
-  headerTitle: { fontSize: 20, fontWeight: "800", color: colors.text },
+  headerTitle: { fontSize: 22, fontWeight: "800", color: colors.text },
+  close: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.border,
+    alignItems: "center",
+    justifyContent: "center"
+  },
   segment: {
     flexDirection: "row",
     backgroundColor: colors.border,
-    borderRadius: radius.md,
+    borderRadius: radius.pill,
     padding: 4,
-    marginBottom: 18
+    marginBottom: 16
   },
-  segItem: { flex: 1, alignItems: "center", paddingVertical: 10, borderRadius: radius.sm },
-  segActive: { backgroundColor: colors.surface },
-  segText: { fontWeight: "600", color: colors.textMuted },
-  amountInput: { fontSize: 24, height: 60, fontWeight: "700" },
-  label: { fontSize: 13, fontWeight: "600", color: colors.text, marginBottom: 8 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 18 },
+  segItem: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 11,
+    borderRadius: radius.pill
+  },
+  segText: { fontWeight: "700", color: colors.textMuted },
+  amountCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+    ...shadow.card
+  },
+  amountLabel: { fontSize: 12, color: colors.textMuted, fontWeight: "600" },
+  amountRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  currency: { fontSize: 22, fontWeight: "800" },
+  amountInput: { flex: 1, fontSize: 38, fontWeight: "800", paddingVertical: 4 },
+  error: { color: colors.danger, fontSize: 12, marginTop: 6 },
+  label: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: colors.text,
+    marginTop: 18,
+    marginBottom: 10
+  },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 4 },
   chip: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.border
   },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
@@ -293,15 +362,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    paddingVertical: 14,
-    borderRadius: radius.md,
+    paddingVertical: 16,
+    borderRadius: radius.lg,
     borderWidth: 1.5,
     borderStyle: "dashed",
-    borderColor: colors.primary
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft
   },
-  receiptBtnText: { color: colors.primary, fontWeight: "600" },
-  receipt: { width: "100%", height: 200, borderRadius: radius.md },
-  removeReceipt: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 }
+  receiptBtnText: { color: colors.primary, fontWeight: "700" },
+  receiptBox: { marginBottom: 16 },
+  receipt: { width: "100%", height: 200, borderRadius: radius.lg },
+  removeReceipt: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10 }
 })
 
 export default TransactionFormScreen

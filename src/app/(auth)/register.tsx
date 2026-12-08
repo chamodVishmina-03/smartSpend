@@ -8,6 +8,7 @@ import {
   View
 } from "react-native"
 import { Link } from "expo-router"
+import AuthHero from "@/components/AuthHero"
 import Button from "@/components/Button"
 import Input from "@/components/Input"
 import { useAuth } from "@/context/AuthContext"
@@ -43,48 +44,54 @@ const RegisterScreen = () => {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: colors.background }}
+      style={{ flex: 1, backgroundColor: colors.primary }}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
-        contentContainerStyle={styles.container}
+        contentContainerStyle={{ flexGrow: 1 }}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.title}>Create account</Text>
-        <Text style={styles.subtitle}>Take control of your money.</Text>
-
-        <Input label="Name" value={name} onChangeText={setName} placeholder="Your name" />
-        <Input
-          label="Email"
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          keyboardType="email-address"
-          placeholder="you@example.com"
+        <AuthHero
+          icon="person-add"
+          title="Create account"
+          subtitle="Take control of your money."
         />
-        <Input
-          label="Password"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          placeholder="At least 6 characters"
-        />
-        <Input
-          label="Confirm password"
-          value={confirm}
-          onChangeText={setConfirm}
-          secureTextEntry
-          placeholder="Repeat password"
-        />
-        {!!error && <Text style={styles.error}>{error}</Text>}
 
-        <Button title="Sign up" onPress={handleRegister} loading={loading} />
+        <View style={styles.sheet}>
+          <Input label="Name" value={name} onChangeText={setName} placeholder="Your name" />
+          <Input
+            label="Email"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            keyboardType="email-address"
+            placeholder="you@example.com"
+          />
+          <Input
+            label="Password"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            placeholder="At least 6 characters"
+          />
+          <Input
+            label="Confirm password"
+            value={confirm}
+            onChangeText={setConfirm}
+            secureTextEntry
+            placeholder="Repeat password"
+          />
+          {!!error && <Text style={styles.error}>{error}</Text>}
 
-        <View style={styles.footer}>
-          <Text style={{ color: colors.textMuted }}>Already have an account? </Text>
-          <Link href="/login" style={styles.link}>
-            Sign in
-          </Link>
+          <Button title="Sign up" onPress={handleRegister} loading={loading} />
+
+          <View style={styles.footer}>
+            <Text style={{ color: colors.textMuted }}>Already have an account? </Text>
+            <Link href="/login" style={styles.link}>
+              Sign in
+            </Link>
+          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -92,10 +99,24 @@ const RegisterScreen = () => {
 }
 
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, justifyContent: "center", padding: 24 },
-  title: { fontSize: 30, fontWeight: "800", color: colors.text },
-  subtitle: { color: colors.textMuted, marginBottom: 28, marginTop: 4 },
-  error: { color: colors.danger, marginBottom: 12, textAlign: "center" },
+  sheet: {
+    flexGrow: 1,
+    backgroundColor: colors.background,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    marginTop: -28,
+    padding: 24,
+    paddingTop: 28
+  },
+  error: {
+    color: colors.danger,
+    backgroundColor: colors.dangerSoft,
+    padding: 10,
+    borderRadius: 10,
+    marginBottom: 14,
+    textAlign: "center",
+    fontSize: 13
+  },
   footer: { flexDirection: "row", justifyContent: "center", marginTop: 24 },
   link: { color: colors.primary, fontWeight: "700" }
 })

@@ -36,3 +36,23 @@ export const budgetUsagePercent = (spent: number, budget: number) =>
 
 export const filterByType = (list: Transaction[], filter: TransactionFilter) =>
   filter === "all" ? list : list.filter((t) => t.type === filter)
+
+export interface DayGroup {
+  /** Start-of-day timestamp */
+  day: number
+  items: Transaction[]
+}
+
+/** Groups transactions (already newest first) by calendar day */
+export const groupByDay = (list: Transaction[]): DayGroup[] => {
+  const groups = new Map<number, Transaction[]>()
+  list.forEach((t) => {
+    const d = new Date(t.date)
+    d.setHours(0, 0, 0, 0)
+    const key = d.getTime()
+    groups.set(key, [...(groups.get(key) ?? []), t])
+  })
+  return [...groups.entries()]
+    .sort((a, b) => b[0] - a[0])
+    .map(([day, items]) => ({ day, items }))
+}

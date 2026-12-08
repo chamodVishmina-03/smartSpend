@@ -1,10 +1,14 @@
 import { memo } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import MaterialIcons from "@react-native-vector-icons/material-icons"
-import { colors } from "@/constants/theme"
-import { CATEGORY_ICONS } from "@/constants/categoryIcons"
+import { colors, radius, shadow } from "@/constants/theme"
+import {
+  CATEGORY_ICONS,
+  categoryColor,
+  categoryTint
+} from "@/constants/categoryIcons"
 import { Transaction } from "@/domain/models/transaction"
-import { formatMoney, formatShortDate } from "@/utils/format"
+import { formatMoney } from "@/utils/format"
 
 interface Props {
   item: Transaction
@@ -17,15 +21,15 @@ const TransactionRow = ({ item, onPress }: Props) => {
   return (
     <Pressable
       onPress={() => onPress(item.id)}
-      style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}
       accessibilityRole="button"
       accessibilityLabel={`${item.category} ${formatMoney(item.amount)}`}
     >
-      <View style={styles.icon}>
+      <View style={[styles.icon, { backgroundColor: categoryTint(item.category) }]}>
         <MaterialIcons
           name={CATEGORY_ICONS[item.category] ?? "more-horiz"}
           size={22}
-          color={colors.textMuted}
+          color={categoryColor(item.category)}
         />
       </View>
       <View style={{ flex: 1 }}>
@@ -33,11 +37,12 @@ const TransactionRow = ({ item, onPress }: Props) => {
           {item.note || item.category}
         </Text>
         <View style={styles.meta}>
-          <Text style={styles.sub}>
-            {item.category} · {formatShortDate(item.date)}
-          </Text>
+          <Text style={styles.sub}>{item.category}</Text>
           {!!item.receipt && (
-            <MaterialIcons name="receipt" size={13} color={colors.primary} />
+            <View style={styles.receiptTag}>
+              <MaterialIcons name="receipt" size={12} color={colors.primary} />
+              <Text style={styles.receiptText}>Receipt</Text>
+            </View>
           )}
         </View>
       </View>
@@ -50,26 +55,37 @@ const TransactionRow = ({ item, onPress }: Props) => {
 }
 
 const styles = StyleSheet.create({
-  row: {
+  card: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border
+    padding: 12,
+    marginBottom: 10,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    ...shadow.card
   },
   icon: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: colors.surface,
+    width: 46,
+    height: 46,
+    borderRadius: 16,
     alignItems: "center",
     justifyContent: "center"
   },
-  note: { fontSize: 15, fontWeight: "600", color: colors.text },
-  meta: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 },
+  note: { fontSize: 15, fontWeight: "700", color: colors.text },
+  meta: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 3 },
   sub: { fontSize: 12, color: colors.textMuted },
-  amount: { fontSize: 15, fontWeight: "700" }
+  receiptTag: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    backgroundColor: colors.primarySoft,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: radius.pill
+  },
+  receiptText: { fontSize: 10, color: colors.primary, fontWeight: "600" },
+  amount: { fontSize: 15, fontWeight: "800" }
 })
 
 export default memo(TransactionRow)
