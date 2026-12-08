@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 /**
- * Verifies the layered architecture of src/.
+ * Verifies the 4-layer architecture of src/.
  * Run:  node scripts/check-architecture.js     (or: npm run check:arch)
  *
- * Layers (a layer may only import from the layers listed for it):
- *   presentation   src/app, src/components
- *   application    src/context
- *   domain         src/domain
- *   data           src/data
- *   infrastructure src/infrastructure
- *   shared         src/constants, src/utils
+ *   1. Presentation  src/app, src/components, src/context   (screens, UI, UI state)
+ *   2. Business      src/business                           (services + rules)
+ *   3. Persistence   src/persistence                        (repositories / data access)
+ *   4. Data          src/database                           (database connection: Firebase)
+ *
+ *   Cross-cutting:   src/models (entities), src/constants + src/utils (shared)
+ *
+ * A layer may only call the layer directly below it.
  */
 const fs = require("fs")
 const path = require("path")
@@ -19,22 +20,23 @@ const SRC = path.join(__dirname, "..", "src")
 const LAYER_OF_DIR = {
   app: "presentation",
   components: "presentation",
-  context: "application",
-  domain: "domain",
-  data: "data",
-  infrastructure: "infrastructure",
+  context: "presentation",
+  business: "business",
+  persistence: "persistence",
+  database: "data",
+  models: "models",
   constants: "shared",
   utils: "shared"
 }
 
 // which layers each layer may import from
 const ALLOWED = {
-  presentation: ["presentation", "application", "domain", "shared"],
-  application: ["application", "domain", "data", "infrastructure", "shared"],
-  domain: ["domain"],
-  data: ["data", "domain", "infrastructure"],
-  infrastructure: ["infrastructure"],
-  shared: ["shared"]
+  presentation: ["presentation", "business", "shared", "models"],
+  business: ["business", "persistence", "shared", "models"],
+  persistence: ["persistence", "data", "shared", "models"],
+  data: ["data", "shared"],
+  shared: ["shared", "models"],
+  models: ["models"]
 }
 
 // external packages a layer must NOT import (prefix match)
@@ -46,12 +48,13 @@ const FORBIDDEN_PACKAGES = {
     "expo-image-picker",
     "expo-image-manipulator"
   ],
-  application: ["firebase", "react-native", "expo-"],
-  domain: ["*"], // pure TypeScript: no external imports at all
-  data: ["react", "react-native", "expo-"],
-  shared: ["firebase"]
+  business: ["firebase", "react"], // no database SDK, no UI/React
+  persistence: ["react", "expo-"],
+  shared: ["firebase"],
+  models: ["*"]
 }
 
+const topDir = (rel) => rel.split(path.sep)[0]
 const files = []
 const walk = (dir) => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -62,11 +65,6 @@ const walk = (dir) => {
 }
 walk(SRC)
 
-const layerOfFile = (file) => {
-  const top = path.relative(SRC, file).split(path.sep)[0]
-  return LAYER_OF_DIR[top] || null
-}
-
 const importsOf = (file) => {
   const code = fs.readFileSync(file, "utf8")
   const found = []
@@ -76,40 +74,61 @@ const importsOf = (file) => {
   return found
 }
 
+/** path (relative to src) an internal import points to, or null if external */
+const internalPath = (file, spec) => {
+  if (spec.startsWith("@/")) return spec.slice(2)
+  if (spec.startsWith(".")) {
+    return path.relative(SRC, path.resolve(path.dirname(file), spec)).split(path.sep).join("/")
+  }
+  return null
+}
+
 const counts = {}
 const violations = []
 
 for (const file of files) {
-  const layer = layerOfFile(file)
+  const relToSrc = path.relative(SRC, file).split(path.sep).join("/")
+  const layer = LAYER_OF_DIR[topDir(relToSrc)]
   if (!layer) continue
   counts[layer] = (counts[layer] || 0) + 1
-  const rel = path.relative(path.join(SRC, ".."), file)
+  const rel = "src/" + relToSrc
+
+  const isRule = relToSrc.startsWith("business/rules/")
+  const isUiFile = relToSrc.startsWith("app/") || relToSrc.startsWith("components/")
 
   for (const spec of importsOf(file)) {
-    let target = null
+    const internal = internalPath(file, spec)
 
-    if (spec.startsWith("@/")) {
-      target = LAYER_OF_DIR[spec.slice(2).split("/")[0]]
-    } else if (spec.startsWith(".")) {
-      const resolved = path.resolve(path.dirname(file), spec)
-      target = LAYER_OF_DIR[path.relative(SRC, resolved).split(path.sep)[0]]
-    } else {
-      // external package
+    // ---- external packages
+    if (internal === null) {
       const banned = FORBIDDEN_PACKAGES[layer] || []
       if (banned.some((p) => p === "*" || spec === p || spec.startsWith(p))) {
-        violations.push(`${rel}: "${layer}" layer must not import external "${spec}"`)
+        violations.push(`${rel}: "${layer}" must not import external "${spec}"`)
+      }
+      if (isRule) {
+        violations.push(`${rel}: business rules must be pure (no external import "${spec}")`)
       }
       continue
     }
 
+    // ---- internal imports
+    const target = LAYER_OF_DIR[internal.split("/")[0]]
     if (target && !ALLOWED[layer].includes(target)) {
       violations.push(`${rel}: "${layer}" layer must not import from "${target}" layer ("${spec}")`)
+    }
+    // business rules are pure functions: only other rules and models
+    if (isRule && !(internal.startsWith("business/rules/") || internal.startsWith("models/"))) {
+      violations.push(`${rel}: business rules may only import rules and models ("${spec}")`)
+    }
+    // screens/components reach services only through the context
+    if (isUiFile && internal.startsWith("business/services/")) {
+      violations.push(`${rel}: screens/components must use services through src/context ("${spec}")`)
     }
   }
 }
 
-console.log("Layer file counts:")
-for (const [layer, n] of Object.entries(counts)) console.log(`  ${layer.padEnd(15)} ${n} files`)
+console.log("Files per layer:")
+for (const [layer, n] of Object.entries(counts)) console.log(`  ${layer.padEnd(13)} ${n}`)
 console.log("")
 
 if (violations.length) {

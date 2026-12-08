@@ -26,31 +26,32 @@ private to each user.
 - **Profile** – set the monthly budget, sign out.
 - A notification is sent when this month's spending crosses **80%** of the budget and again when it goes **over 100%**.
 
-## Architecture (layered)
+## Architecture (4 layers)
 
 ```
-Presentation  ->  Application  ->  Domain  <-  Data  ->  Infrastructure
-(app, components) (context)      (rules)     (repositories) (Firebase, device)
+Presentation  ->  Business  ->  Persistence  ->  Data (Database)
+screens, UI,      services &    repositories     Firebase connection,
+UI state          rules         (CRUD)           Firestore / Auth
 ```
 
 ```
 src/
-├── app/              # PRESENTATION: Expo Router screens
-│   ├── (auth)/       #   login, register
-│   └── (app)/        #   (tabs) home/add/stats/profile, transaction/form, camera
-├── components/       # PRESENTATION: Button, Input, TransactionRow, EmptyState …
-├── context/          # APPLICATION: AuthContext, TransactionsContext (state)
-├── domain/           # DOMAIN: pure TypeScript models + business rules
-│   ├── models/       #   Transaction, AppUser
-│   └── rules/        #   summary, budget alert, validation, dates
-├── data/             # DATA: repositories (Firestore CRUD, auth, settings)
-├── infrastructure/   # INFRASTRUCTURE: Firebase init, notifications, device APIs
-├── constants/        # theme, category icons
-├── utils/            # display formatting
-└── ARCHITECTURE.md   # diagram, dependency rules, data flow
+├── app/            # PRESENTATION: Expo Router screens
+├── components/     # PRESENTATION: reusable UI
+├── context/        # PRESENTATION: global state (AuthContext, TransactionsContext)
+├── business/       # BUSINESS
+│   ├── services/   #   auth, transaction, budget, receipt, notification services
+│   └── rules/      #   pure rules: balance, budget alert, validation, dates
+├── persistence/    # PERSISTENCE: repositories (Firestore CRUD, auth, settings)
+├── database/       # DATA: Firebase connection (Auth + Firestore)
+├── models/         # entities: Transaction, AppUser
+├── constants/      # theme, category icons
+├── utils/          # display formatting
+└── ARCHITECTURE.md # diagram, dependency rules, data flow
 ```
 
-See [`src/ARCHITECTURE.md`](./src/ARCHITECTURE.md) for the dependency rules and an example data flow.
+Check the layer rules any time with `npm run check:arch`.
+See [`src/ARCHITECTURE.md`](./src/ARCHITECTURE.md) for the diagram and an example data flow.
 
 ## Setup & run
 
@@ -83,6 +84,7 @@ Notifications and camera work best in a development build / on a real device:
 ```bash
 npm run typecheck
 npm run lint
+npm run check:arch   # verifies the 4-layer architecture
 ```
 
 ## Building the Android APK
