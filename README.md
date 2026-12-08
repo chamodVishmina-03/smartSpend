@@ -26,25 +26,31 @@ private to each user.
 - **Profile** – set the monthly budget, sign out.
 - A notification is sent when this month's spending crosses **80%** of the budget and again when it goes **over 100%**.
 
-## Project structure
+## Architecture (layered)
+
+```
+Presentation  ->  Application  ->  Domain  <-  Data  ->  Infrastructure
+(app, components) (context)      (rules)     (repositories) (Firebase, device)
+```
 
 ```
 src/
-├── app/                         # Expo Router screens
-│   ├── _layout.tsx              # Providers + auth-protected root stack
-│   ├── (auth)/                  # login, register
-│   └── (app)/
-│       ├── (tabs)/              # index (home), add, stats, profile
-│       ├── transaction/form.tsx # create + edit + delete form
-│       └── camera.tsx           # receipt camera modal
-├── components/                  # Button, Input, TransactionRow, EmptyState …
-├── context/                     # AuthContext, TransactionsContext
-├── services/                    # transactions.ts (Firestore CRUD), notifications.ts, device.ts
-├── config/firebase.ts           # Firebase initialisation
-├── constants/theme.ts
-├── types/transaction.ts         # data model + categories
-└── utils/                       # money + auth helpers
+├── app/              # PRESENTATION: Expo Router screens
+│   ├── (auth)/       #   login, register
+│   └── (app)/        #   (tabs) home/add/stats/profile, transaction/form, camera
+├── components/       # PRESENTATION: Button, Input, TransactionRow, EmptyState …
+├── context/          # APPLICATION: AuthContext, TransactionsContext (state)
+├── domain/           # DOMAIN: pure TypeScript models + business rules
+│   ├── models/       #   Transaction, AppUser
+│   └── rules/        #   summary, budget alert, validation, dates
+├── data/             # DATA: repositories (Firestore CRUD, auth, settings)
+├── infrastructure/   # INFRASTRUCTURE: Firebase init, notifications, device APIs
+├── constants/        # theme, category icons
+├── utils/            # display formatting
+└── ARCHITECTURE.md   # diagram, dependency rules, data flow
 ```
+
+See [`src/ARCHITECTURE.md`](./src/ARCHITECTURE.md) for the dependency rules and an example data flow.
 
 ## Setup & run
 
