@@ -8,6 +8,7 @@ import {
   View
 } from "react-native"
 import { router } from "expo-router"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 import MaterialIcons from "@react-native-vector-icons/material-icons"
 import EmptyState from "@/components/EmptyState"
 import TransactionRow from "@/components/TransactionRow"
@@ -20,6 +21,7 @@ const FILTERS = ["All", "Expense", "Income"] as const
 
 const HomeScreen = () => {
   const { user } = useAuth()
+  const insets = useSafeAreaInsets()
   const { transactions, monthlyBudget, loading, error } = useTransactions()
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All")
 
@@ -143,7 +145,7 @@ const HomeScreen = () => {
             message="Tap the + tab to add your first expense or income."
           />
         }
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingTop: insets.top + 16 }]}
         initialNumToRender={10}
         windowSize={7}
         removeClippedSubviews

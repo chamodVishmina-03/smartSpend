@@ -10,7 +10,8 @@ import {
   View
 } from "react-native"
 import { Image } from "expo-image"
-import { router, Stack, useLocalSearchParams } from "expo-router"
+import { router, useLocalSearchParams } from "expo-router"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 import MaterialIcons from "@react-native-vector-icons/material-icons"
 import Button from "@/components/Button"
 import Input from "@/components/Input"
@@ -37,6 +38,7 @@ const TransactionFormScreen = () => {
     setDraftReceipt
   } = useTransactions()
   const existing = id ? transactions.find((t) => t.id === id) : undefined
+  const insets = useSafeAreaInsets()
 
   const [type, setType] = useState<TransactionType>(existing?.type ?? "expense")
   const [amount, setAmount] = useState(existing ? String(existing.amount) : "")
@@ -115,10 +117,19 @@ const TransactionFormScreen = () => {
       style={{ flex: 1 }}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <Stack.Screen
-        options={{ title: existing ? "Edit transaction" : "New transaction" }}
-      />
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[styles.container, { paddingTop: insets.top + 16 }]}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.header}>
+          <Text style={styles.headerTitle}>
+            {existing ? "Edit transaction" : "New transaction"}
+          </Text>
+          <Pressable hitSlop={12} onPress={() => router.back()} accessibilityLabel="Close">
+            <MaterialIcons name="close" size={26} color={colors.text} />
+          </Pressable>
+        </View>
+
         {/* Expense / Income toggle */}
         <View style={styles.segment}>
           {(["expense", "income"] as const).map((t) => (
@@ -240,6 +251,13 @@ const TransactionFormScreen = () => {
 
 const styles = StyleSheet.create({
   container: { padding: 16, paddingBottom: 48 },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 20
+  },
+  headerTitle: { fontSize: 20, fontWeight: "800", color: colors.text },
   segment: {
     flexDirection: "row",
     backgroundColor: colors.border,
