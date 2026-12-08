@@ -1,37 +1,5 @@
-import * as Location from "expo-location"
 import * as ImagePicker from "expo-image-picker"
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator"
-
-export interface PlaceResult {
-  placeName: string
-  latitude: number
-  longitude: number
-}
-
-/** Native API #1 – Geolocation + reverse geocoding */
-export const getCurrentPlace = async (): Promise<PlaceResult> => {
-  const { status } = await Location.requestForegroundPermissionsAsync()
-  if (status !== "granted") {
-    throw new Error("Location permission was denied.")
-  }
-  const position = await Location.getCurrentPositionAsync({
-    accuracy: Location.Accuracy.Balanced
-  })
-  const { latitude, longitude } = position.coords
-
-  let placeName = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`
-  try {
-    const [address] = await Location.reverseGeocodeAsync({ latitude, longitude })
-    if (address) {
-      const parts = [address.name ?? address.street, address.city, address.country]
-      const label = parts.filter(Boolean).join(", ")
-      if (label) placeName = label
-    }
-  } catch {
-    // keep the coordinate fallback when reverse geocoding is unavailable
-  }
-  return { placeName, latitude, longitude }
-}
 
 /**
  * Shrinks a photo and returns it as a data URI so it is small enough
@@ -47,8 +15,8 @@ export const compressToDataUri = async (uri: string): Promise<string> => {
   return `data:image/jpeg;base64,${result.base64}`
 }
 
-/** Native API #2 – Photo library */
-export const pickPhotoFromLibrary = async (): Promise<string | null> => {
+/** Native API – photo library (for receipts) */
+export const pickReceiptFromLibrary = async (): Promise<string | null> => {
   const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync()
   if (status !== "granted") {
     throw new Error("Photo library permission was denied.")
