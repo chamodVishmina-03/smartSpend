@@ -6,8 +6,9 @@ import { TransactionsProvider } from "@/context/TransactionsContext"
 import { colors } from "@/constants/theme"
 
 const RootNavigator = () => {
-  const { user, initializing } = useAuth()
+  const { initializing } = useAuth()
 
+  // Wait until Firebase has restored (or not) the saved session
   if (initializing) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
@@ -16,18 +17,8 @@ const RootNavigator = () => {
     )
   }
 
-  // Stack.Protected removes routes from the navigator when the guard is false,
-  // so signed-out users can never reach the app screens.
-  return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!!user}>
-        <Stack.Screen name="(app)" />
-      </Stack.Protected>
-      <Stack.Protected guard={!user}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
-    </Stack>
-  )
+  // Access control lives in the (auth) and (app) group layouts (see <Redirect />)
+  return <Stack screenOptions={{ headerShown: false }} />
 }
 
 const RootLayout = () => (
