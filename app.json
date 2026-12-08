@@ -20,7 +20,8 @@
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.CAMERA",
-        "android.permission.POST_NOTIFICATIONS"
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECORD_AUDIO"
       ],
       "package": "com.spendsmart.tracker"
     },
@@ -66,7 +67,11 @@
         "asyncRoutes": {
           "web": true
         }
+      },
+      "eas": {
+        "projectId": "24c62f40-37c0-4cb3-96c1-c298b7491c5c"
       }
-    }
+    },
+    "owner": "chamodvishmina846"
   }
 }
