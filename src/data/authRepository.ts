@@ -1,6 +1,7 @@
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
   updateProfile,
@@ -73,3 +74,12 @@ export const signUp = async (
 }
 
 export const signOutUser = () => signOut(auth)
+
+/** Sends Firebase's "reset your password" email to the given address */
+export const sendPasswordReset = async (email: string) => {
+  try {
+    await sendPasswordResetEmail(auth, email.trim())
+  } catch (e: any) {
+    throw new Error(friendlyAuthError(e?.code))
+  }
+}

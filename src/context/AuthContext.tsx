@@ -10,6 +10,7 @@ import {
 import {
   isBackendConfigured,
   observeAuth,
+  sendPasswordReset,
   signIn,
   signOutUser,
   signUp
@@ -25,6 +26,7 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<void>
   register: (name: string, email: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  resetPassword: (email: string) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -54,6 +56,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const logout = useCallback(() => signOutUser(), [])
 
+  const resetPassword = useCallback((email: string) => sendPasswordReset(email), [])
+
   const value = useMemo(
     () => ({
       user,
@@ -61,9 +65,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isConfigured: isBackendConfigured,
       login,
       register,
-      logout
+      logout,
+      resetPassword
     }),
-    [user, initializing, login, register, logout]
+    [user, initializing, login, register, logout, resetPassword]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -79,6 +79,10 @@ const LoginScreen = () => {
             secureTextEntry
             placeholder="••••••••"
           />
+          <Link href="/forgot-password" style={styles.forgot}>
+            Forgot password?
+          </Link>
+
           {!!error && <Text style={styles.error}>{error}</Text>}
 
           <Button title="Sign in" onPress={handleLogin} loading={loading} />
@@ -123,6 +127,13 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     textAlign: "center",
     fontSize: 13
+  },
+  forgot: {
+    alignSelf: "flex-end",
+    color: colors.primary,
+    fontWeight: "700",
+    marginTop: -4,
+    marginBottom: 18
   },
   footer: { flexDirection: "row", justifyContent: "center", marginTop: 24 },
   link: { color: colors.primary, fontWeight: "700" }
