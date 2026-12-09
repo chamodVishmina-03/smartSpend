@@ -102,10 +102,10 @@ export const TransactionsProvider = ({ children }: { children: ReactNode }) => {
     dispatch({ type: "LOADING" })
     const unsubTx = observeTransactions(
       uid,
-      (items) => dispatch({ type: "SET_TRANSACTIONS", items }),
-      (e) => dispatch({ type: "ERROR", message: e.message })
+      (items: any) => dispatch({ type: "SET_TRANSACTIONS", items }),
+      (e: { message: any }) => dispatch({ type: "ERROR", message: e.message })
     )
-    const unsubBudget = observeBudget(uid, (budget) =>
+    const unsubBudget = observeBudget(uid, (budget: any) =>
       dispatch({ type: "SET_BUDGET", budget })
     )
     return () => {

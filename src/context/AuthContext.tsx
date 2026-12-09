@@ -1,6 +1,7 @@
 import {
   createContext,
   ReactNode,
+  SetStateAction,
   useCallback,
   useContext,
   useEffect,
@@ -35,7 +36,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(
     () =>
-      authService.observeAuthState((appUser) => {
+      authService.observeAuthState((appUser: SetStateAction<AppUser | null>) => {
         setUser(appUser)
         setInitializing(false)
       }),
