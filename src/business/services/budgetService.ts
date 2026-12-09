@@ -1,4 +1,4 @@
-import { saveBudget, subscribeToBudget } from "@/persistence/settingsRepository"
+import { saveBudget, subscribeToBudget } from "@/repository/settingsRepository"
 
 /** Live monthly budget of the user (0 = no budget) */
 export const observeBudget = subscribeToBudget

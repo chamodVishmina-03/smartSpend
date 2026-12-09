@@ -5,7 +5,7 @@ import {
   signIn,
   signOutUser,
   signUp
-} from "@/persistence/authRepository"
+} from "@/repository/authRepository"
 import { isValidEmail, MIN_PASSWORD_LENGTH } from "@/business/rules/validation"
 import { AppUser } from "@/models/user"
 

@@ -3,7 +3,7 @@ import {
   deleteTransaction,
   subscribeToTransactions,
   updateTransaction
-} from "@/persistence/transactionRepository"
+} from "@/repository/transactionRepository"
 import { getBudgetAlert } from "@/business/rules/budget"
 import { inMonth } from "@/business/rules/dates"
 import { monthTotals } from "@/business/rules/summary"
