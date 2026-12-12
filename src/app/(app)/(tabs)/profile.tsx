@@ -34,6 +34,8 @@ const ProfileScreen = () => {
       { text: "Sign out", style: "destructive", onPress: () => logout() }
     ])
 
+
+
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       {/* Profile header */}
@@ -86,6 +88,9 @@ const ProfileScreen = () => {
     </ScrollView>
   )
 }
+
+
+
 
 const styles = StyleSheet.create({
   container: { padding: 16, paddingBottom: 40 },

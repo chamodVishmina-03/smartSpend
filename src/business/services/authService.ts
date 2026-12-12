@@ -45,6 +45,7 @@ export const register = async (
   return signUp(name, email, password)
 }
 
+
 export const logout = () => signOutUser()
 
 export const resetPassword = async (email: string) => {

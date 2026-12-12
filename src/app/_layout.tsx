@@ -17,7 +17,7 @@ const RootNavigator = () => {
     )
   }
 
-  // Access control lives in the (auth) and (app) group layouts (see <Redirect />)
+  // Access control lives in the (auth) and (app) group layouts 
   return <Stack screenOptions={{ headerShown: false }} />
 }
 

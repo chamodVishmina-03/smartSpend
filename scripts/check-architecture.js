@@ -1,17 +1,4 @@
-#!/usr/bin/env node
-/**
- * Verifies the 4-layer architecture of src/.
- * Run:  node scripts/check-architecture.js     (or: npm run check:arch)
- *
- *   1. Presentation  src/app, src/components, src/context   (screens, UI, UI state)
- *   2. Business      src/business                           (services + rules)
- *   3. Persistence   src/persistence                        (repositories / data access)
- *   4. Data          src/database                           (database connection: Firebase)
- *
- *   Cross-cutting:   src/models (entities), src/constants + src/utils (shared)
- *
- * A layer may only call the layer directly below it.
- */
+
 const fs = require("fs")
 const path = require("path")
 
@@ -74,6 +61,8 @@ const importsOf = (file) => {
   return found
 }
 
+
+
 /** path (relative to src) an internal import points to, or null if external */
 const internalPath = (file, spec) => {
   if (spec.startsWith("@/")) return spec.slice(2)
@@ -126,6 +115,7 @@ for (const file of files) {
     }
   }
 }
+
 
 console.log("Files per layer:")
 for (const [layer, n] of Object.entries(counts)) console.log(`  ${layer.padEnd(13)} ${n}`)

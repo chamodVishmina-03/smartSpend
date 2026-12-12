@@ -13,11 +13,14 @@ import { AppUser } from "@/models/user"
 /** True when the Firebase keys from .env are present */
 export const isBackendConfigured = isFirebaseConfigured
 
+
 const toAppUser = (u: User): AppUser => ({
   uid: u.uid,
   email: u.email,
   displayName: u.displayName
 })
+
+
 
 /** Turns Firebase error codes into messages a user can understand */
 const friendlyAuthError = (code?: string): string => {
@@ -75,7 +78,10 @@ export const signUp = async (
 
 export const signOutUser = () => signOut(auth)
 
-/** Sends Firebase's "reset your password" email to the given address */
+
+
+
+/** Sends Firebase's reset your password email to the given address */
 export const sendPasswordReset = async (email: string) => {
   try {
     await sendPasswordResetEmail(auth, email.trim())

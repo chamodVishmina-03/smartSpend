@@ -26,9 +26,11 @@ export const categoryBreakdown = (
   return Object.entries(totals).sort((a, b) => b[1] - a[1])
 }
 
+
 /** Money left this month: budget (+ any income) minus what was spent */
 export const calculateBalance = (budget: number, income: number, expense: number) =>
   budget + income - expense
+
 
 /** Percentage of the budget used (0 when no budget is set) */
 export const budgetUsagePercent = (spent: number, budget: number) =>
@@ -37,11 +39,14 @@ export const budgetUsagePercent = (spent: number, budget: number) =>
 export const filterByType = (list: Transaction[], filter: TransactionFilter) =>
   filter === "all" ? list : list.filter((t) => t.type === filter)
 
+
+
 export interface DayGroup {
   /** Start-of-day timestamp */
   day: number
   items: Transaction[]
 }
+
 
 /** Groups transactions (already newest first) by calendar day */
 export const groupByDay = (list: Transaction[]): DayGroup[] => {

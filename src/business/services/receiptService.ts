@@ -3,7 +3,7 @@ import { manipulateAsync, SaveFormat } from "expo-image-manipulator"
 
 /**
  * Shrinks a photo and returns it as a data URI so it is small enough
- * to be stored directly in a Firestore document (1 MB limit).
+ * to be stored directly in a Firestore document .
  */
 export const prepareReceipt = async (uri: string): Promise<string> => {
   const result = await manipulateAsync(uri, [{ resize: { width: 800 } }], {
@@ -15,7 +15,9 @@ export const prepareReceipt = async (uri: string): Promise<string> => {
   return `data:image/jpeg;base64,${result.base64}`
 }
 
-/** Native API – photo library (for receipts) */
+
+
+/** Native API – photo library */
 export const pickReceiptFromGallery = async (): Promise<string | null> => {
   const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync()
   if (status !== "granted") {

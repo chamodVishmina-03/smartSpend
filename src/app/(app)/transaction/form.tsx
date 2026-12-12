@@ -31,7 +31,10 @@ import { daysAgo } from "@/business/rules/dates"
 import { parseAmount } from "@/business/rules/validation"
 import { formatShortDate } from "@/utils/format"
 
-/** One screen for CREATE (no id) and UPDATE / DELETE (?id=...) */
+
+
+
+/** One screen for CREATE  */
 const TransactionFormScreen = () => {
   const { id } = useLocalSearchParams<{ id?: string }>()
   const {
@@ -54,9 +57,13 @@ const TransactionFormScreen = () => {
   const [receipt, setReceipt] = useState<string | null>(existing?.receipt ?? null)
   const [error, setError] = useState<string | null>(null)
 
+
+
   // A receipt captured on the camera screen takes priority over the saved one
   const currentReceipt = draftReceipt ?? receipt
 
+
+  
   // Don't leak an unused camera photo into the next form
   useEffect(() => () => setDraftReceipt(null), [setDraftReceipt])
 

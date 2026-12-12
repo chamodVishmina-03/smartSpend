@@ -12,10 +12,12 @@ Notifications.setNotificationHandler({
   })
 })
 
-/** Native API – local notification (fires immediately) */
+
+/** Native API – local notification  */
 const sendLocalNotification = async (title: string, body: string) => {
+  
   try {
-    // Android needs a channel (no-op on iOS); unsupported platforms throw and are ignored
+    // Android needs a channel  unsupported platforms throw and are ignored
     await Notifications.setNotificationChannelAsync("budget", {
       name: "Budget alerts",
       // eslint-disable-next-line import/namespace
@@ -31,9 +33,12 @@ const sendLocalNotification = async (title: string, body: string) => {
       trigger: null
     })
   } catch {
-    // notifications are a bonus feature - never break the main flow
+    
   }
 }
+
+
+
 
 /** Builds the message for a budget alert and sends it */
 export const notifyBudgetAlert = (alert: BudgetAlert, spent: number, budget: number) => {

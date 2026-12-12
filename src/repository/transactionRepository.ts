@@ -15,6 +15,9 @@ import { Transaction, TransactionInput } from "@/models/transaction"
 // users/{uid}/transactions/{id}  -> one document per transaction
 const txRef = (uid: string) => collection(db, "users", uid, "transactions")
 
+
+
+
 /** READ – live list of transactions, newest first */
 export const subscribeToTransactions = (
   uid: string,
@@ -30,11 +33,15 @@ export const subscribeToTransactions = (
     onError
   )
 
+
+
 /** CREATE */
 export const createTransaction = async (uid: string, input: TransactionInput) => {
   const now = Date.now()
   await addDoc(txRef(uid), { ...input, createdAt: now, updatedAt: now })
 }
+
+
 
 /** UPDATE */
 export const updateTransaction = async (
@@ -47,6 +54,8 @@ export const updateTransaction = async (
     updatedAt: Date.now()
   })
 }
+
+
 
 /** DELETE */
 export const deleteTransaction = async (uid: string, id: string) => {

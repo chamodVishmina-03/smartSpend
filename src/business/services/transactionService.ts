@@ -23,10 +23,10 @@ const assertValid = (input: TransactionInput) => {
 /** Live list of the user's transactions */
 export const observeTransactions = subscribeToTransactions
 
-/**
- * Business flow for a new transaction:
- * validate -> save -> check the monthly budget -> send an alert if needed.
- */
+
+
+
+// new transaction 
 export const addTransaction = async (
   uid: string,
   input: TransactionInput,

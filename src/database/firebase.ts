@@ -17,8 +17,10 @@ export const isFirebaseConfigured = Boolean(
   firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId
 )
 
+
 const alreadyInitialised = getApps().length > 0
 const app = alreadyInitialised ? getApp() : initializeApp(firebaseConfig)
+
 
 // On native, persist the auth session in AsyncStorage so users stay signed in.
 export const auth = alreadyInitialised
@@ -28,6 +30,9 @@ export const auth = alreadyInitialised
     : initializeAuth(app, {
         persistence: getReactNativePersistence(AsyncStorage)
       })
+
+
+
 
 // Long polling is far more reliable than the default streaming connection on
 // React Native (avoids long "loading" delays and writes that hang).

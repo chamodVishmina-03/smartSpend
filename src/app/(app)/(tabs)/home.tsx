@@ -43,6 +43,10 @@ const HomeScreen = () => {
   const { transactions, monthlyBudget, loading, error } = useTransactions()
   const [filter, setFilter] = useState<TransactionFilter>("all")
 
+
+
+
+
   // Business rules live in src/domain – the screen only displays the results
   const { income: monthIncome, expense: monthExpense } = useMemo(
     () => monthTotals(transactions, 0),
@@ -71,6 +75,7 @@ const HomeScreen = () => {
   const name = user?.displayName?.split(" ")[0] || "there"
   const initial = (user?.displayName || user?.email || "?").charAt(0).toUpperCase()
 
+  
   const header = (
     <View>
       {/* Greeting */}

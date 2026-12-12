@@ -15,6 +15,8 @@ const CameraScreen = () => {
 
   if (!permission) return <View style={styles.container} />
 
+
+  
   if (!permission.granted) {
     return (
       <View style={[styles.container, styles.center]}>
@@ -29,6 +31,9 @@ const CameraScreen = () => {
     )
   }
 
+
+
+
   const takePicture = async () => {
     if (!cameraRef.current || busy) return
     setBusy(true)
@@ -41,6 +46,8 @@ const CameraScreen = () => {
       Alert.alert("Camera", "Could not capture the photo. Please try again.")
     }
   }
+
+
 
   return (
     <View style={styles.container}>
@@ -61,6 +68,8 @@ const CameraScreen = () => {
   )
 }
 
+
+
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#000" },
   center: { alignItems: "center", justifyContent: "center", padding: 24, gap: 20 },
@@ -76,5 +85,6 @@ const styles = StyleSheet.create({
     alignItems: "center"
   }
 })
+
 
 export default CameraScreen

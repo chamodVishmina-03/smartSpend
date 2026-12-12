@@ -1,4 +1,4 @@
-/** Display formatting only – no business rules here (see src/domain) */
+
 
 export const formatMoney = (n: number) =>
   "Rs. " + Math.round(n).toLocaleString("en-US")

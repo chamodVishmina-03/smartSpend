@@ -19,7 +19,7 @@ export interface Transaction {
   amount: number
   category: string
   note: string
-  /** When the money was spent / received (ms timestamp) */
+  /** When the money was spent / received */
   date: number
   /** Optional receipt photo, compressed JPEG data URI */
   receipt: string | null
@@ -27,5 +27,5 @@ export interface Transaction {
   updatedAt: number
 }
 
-/** Fields the user edits in the form */
+
 export type TransactionInput = Omit<Transaction, "id" | "createdAt" | "updatedAt">
