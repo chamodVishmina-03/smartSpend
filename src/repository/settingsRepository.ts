@@ -4,6 +4,7 @@ import { db } from "@/database/firebase"
 // users/{uid}/settings/main -> { monthlyBudget }
 const settingsRef = (uid: string) => doc(db, "users", uid, "settings", "main")
 
+
 export const subscribeToBudget = (
   uid: string,
   onData: (budget: number) => void
@@ -14,6 +15,8 @@ export const subscribeToBudget = (
     () => onData(0)
   )
 
+
+  // save budget 
 export const saveBudget = async (uid: string, monthlyBudget: number) => {
   await setDoc(settingsRef(uid), { monthlyBudget }, { merge: true })
 }

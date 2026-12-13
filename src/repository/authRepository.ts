@@ -22,7 +22,7 @@ const toAppUser = (u: User): AppUser => ({
 
 
 
-/** Turns Firebase error codes into messages a user can understand */
+/**Firebase error messages  */
 const friendlyAuthError = (code?: string): string => {
   switch (code) {
     case "auth/invalid-email":
@@ -54,6 +54,9 @@ const friendlyAuthError = (code?: string): string => {
 export const observeAuth = (onChange: (user: AppUser | null) => void) =>
   onAuthStateChanged(auth, (u) => onChange(u ? toAppUser(u) : null))
 
+
+
+// sigin 
 export const signIn = async (email: string, password: string) => {
   try {
     await signInWithEmailAndPassword(auth, email.trim(), password)
@@ -62,6 +65,9 @@ export const signIn = async (email: string, password: string) => {
   }
 }
 
+
+
+// signup
 export const signUp = async (
   name: string,
   email: string,
@@ -81,7 +87,7 @@ export const signOutUser = () => signOut(auth)
 
 
 
-/** Sends Firebase's reset your password email to the given address */
+/** send reset password email to firebase */
 export const sendPasswordReset = async (email: string) => {
   try {
     await sendPasswordResetEmail(auth, email.trim())
