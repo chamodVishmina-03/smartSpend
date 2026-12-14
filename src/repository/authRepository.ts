@@ -10,7 +10,7 @@ import {
 import { auth, isFirebaseConfigured } from "@/database/firebase"
 import { AppUser } from "@/models/user"
 
-/** True when the Firebase keys from .env are present */
+/** true when the Firebase keys from .env are present */
 export const isBackendConfigured = isFirebaseConfigured
 
 
@@ -50,7 +50,7 @@ const friendlyAuthError = (code?: string): string => {
   }
 }
 
-/** Calls back whenever the signed-in user changes (also once at start-up) */
+/** Calls back whenever the signed-in user changes  */
 export const observeAuth = (onChange: (user: AppUser | null) => void) =>
   onAuthStateChanged(auth, (u) => onChange(u ? toAppUser(u) : null))
 

@@ -13,7 +13,7 @@ Notifications.setNotificationHandler({
 })
 
 
-/** Native API – local notification  */
+/**  native api -local notification  */
 const sendLocalNotification = async (title: string, body: string) => {
   
   try {
