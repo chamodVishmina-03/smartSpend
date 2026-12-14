@@ -11,6 +11,9 @@ import { AppUser } from "@/models/user"
 
 export { isBackendConfigured }
 
+
+
+
 /** Calls back whenever the signed-in user changes */
 export const observeAuthState = observeAuth
 
@@ -24,12 +27,18 @@ const assertPassword = (password: string) => {
   }
 }
 
+
+
+
+
 /** Validates the credentials and signs in */
 export const login = async (email: string, password: string) => {
   assertEmail(email)
   assertPassword(password)
   await signIn(email, password)
 }
+
+
 
 /** Validates the sign-up form and  creates the account */
 export const register = async (
@@ -45,8 +54,16 @@ export const register = async (
   return signUp(name, email, password)
 }
 
+
+
+
+
 // Signout 
 export const logout = () => signOutUser()
+
+
+
+
 
 //Reset Password
 export const resetPassword = async (email: string) => {

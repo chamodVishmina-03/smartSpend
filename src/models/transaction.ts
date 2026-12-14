@@ -19,9 +19,9 @@ export interface Transaction {
   amount: number
   category: string
   note: string
-  /** When the money was spent / received */
+ 
   date: number
-  /** Optional receipt photo, compressed JPEG data URI */
+
   receipt: string | null
   createdAt: number
   updatedAt: number
